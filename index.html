@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>World Painter 3D v2.0</title>
+<title>World Painter 3D v3.0</title>
 <link rel="icon" href="data:," />
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
@@ -137,11 +137,25 @@
     .civ-stats .hide-xs { display: none; }
   }
 
+
+  .civ-econ-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding-top: 3px; border-top: 1px solid rgba(20,30,60,0.08); font-size: 11px; font-weight: 700; }
+  .civ-econ-pills { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .civ-econ-pills span { white-space: nowrap; }
+  .trade-btn { border: none; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; box-shadow: 0 2px 6px rgba(14,165,233,0.3); white-space: nowrap; }
+  .trade-btn:hover { filter: brightness(1.08); }
+  .trade-status { font-size: 10.5px; color: #334155; font-weight: 600; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 600px) {
+    #civHud { padding: 5px 8px; gap: 3px; }
+    .civ-econ-row { font-size: 10px; gap: 4px; }
+    .civ-econ-pills { gap: 5px; }
+    .trade-status { display: none; }
+  }
+
 </style>
 </head>
 <body>
   <div id="topbar" class="glass">
-    <div class="brand"><span class="logo">🎨</span><div><h1>World Painter 3D<span class="v2-badge">v2.0</span><a class="v1-link" href="./v1/" title="Play original v1.0">v1.0</a></h1><p>Paint a living world into existence</p></div></div>
+    <div class="brand"><span class="logo">🎨</span><div><h1>World Painter 3D<span class="v2-badge">v3.0</span><a class="v1-link" href="./v2/" title="Previous v2.0">v2.0</a></h1><p>Paint a living world into existence</p></div></div>
     <div class="life">
       <div class="life-label"><span>🌍 World Life</span><span id="lifePct">0%</span></div>
       <div class="life-bar"><div id="lifeFill"></div></div>
@@ -166,17 +180,30 @@
     <div class="civ-row">
       <div class="civ-era"><span id="eraIcon">🏕️</span><span id="eraName">Primitive</span><span class="civ-year" id="civYear">Year 1</span></div>
       <div class="civ-stats" id="civStats">
-        <span title="Villagers">🧑 <b id="stPop">0</b></span>
+        <span title="Population">🧑 <b id="stPop">0</b></span>
         <span title="Wood">🪵 <b id="stWood">0</b></span>
         <span title="Food">🌾 <b id="stFood">0</b></span>
-        <span title="Fish" class="hide-xs">🐟 <b id="stFish">0</b></span>
-        <span title="Stone" class="hide-xs">🪨 <b id="stStone">0</b></span>
+        <span title="Stone">🪨 <b id="stStone">0</b></span>
+        <span title="Ore">⛏️ <b id="stOre">0</b></span>
       </div>
       <div class="civ-speed" id="speedSeg" title="Simulation speed">
         <button data-speed="0" title="Pause">⏸</button>
         <button data-speed="1" class="active">1×</button>
         <button data-speed="3">3×</button>
         <button data-speed="10">10×</button>
+      </div>
+    </div>
+    <div class="civ-econ-row" id="civEconRow">
+      <div class="civ-econ-pills">
+        <span title="Manufactured Goods">📦 <b id="stGoods">0</b></span>
+        <span title="Treasury Money">💰 <b id="stMoney">15</b>g</span>
+        <span title="Civic Buildings">🏛️ <b id="stCivics">0</b></span>
+        <span title="Road Tiles" class="hide-xs">🛣️ <b id="stRoads">0</b></span>
+        <span title="Forest Trees" class="hide-xs">🌲 <b id="stTrees">0</b></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="trade-status" id="stTradeStatus" title="Last distant-land trade">⛵ Trade: Ready</span>
+        <button class="trade-btn" id="tradeBtn" type="button" title="Run distant-land trade">⛵ Trade</button>
       </div>
     </div>
     <div class="civ-compare" id="civCompare">
@@ -197,7 +224,7 @@
         <button data-mode="paint">🖌️ Paint</button>
         <button data-mode="orbit">🔄 Orbit</button>
       </div>
-      <label class="size-wrap">Size <input type="range" id="sizeSlider" min="1" max="12" step="0.5" value="4.5" /><span id="sizeVal">4.5</span></label>
+      <label class="size-wrap">Size <input type="range" id="sizeSlider" min="1.5" max="18" step="0.5" value="6.5" /><span id="sizeVal">6.5</span></label>
       <button class="ctl" id="undoBtn" title="Undo">↩️<span class="cl"> Undo</span></button>
       <button class="ctl" id="redoBtn" title="Redo">↪️<span class="cl"> Redo</span></button>
       <button class="ctl" id="clearBtn" title="Clear world">🧹<span class="cl"> Clear</span></button>
@@ -214,7 +241,7 @@
     <p><b>Desktop:</b> left-drag paints (in Paint mode), right-drag or middle-drag orbits, scroll zooms.</p>
     <p><b>Mobile:</b> one finger paints, two fingers orbit and pinch to zoom.</p>
     <p>Raise your World Life %, unlock milestones, and try Golden Sunset or Starry Night to see your village glow.</p>
-    <p><b>v2.0 Living World:</b> Paint a Village to spawn villagers who farm flower fields, harvest &amp; regrow forests, build docks &amp; boats on water, and evolve from <b>Primitive</b> huts to the <b>Future Space Age</b> (androids, flying vehicles, and Starship rockets). Use the <b>Compare Past</b> slider anytime to view your world's history without changing the present.</p>
+    <p><b>v3.0 Living Economy &amp; Doubled Island:</b> Twice the island area (120&times;120), dynamic forests that expand unless lumberjacks harvest wood for fuel &amp; building, mountain stone &amp; ore mining, farms + roaming wildlife hunting (deer, boar, rabbits), organic dirt paths evolving into Era 2&ndash;3 city road grids with civic buildings (schools, libraries, hospitals, factories, markets, ports, launchpads), era vehicles, and distant-land trade ships.</p>
   </div>
 
 <script type="module">
@@ -222,9 +249,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ---------------------------------------------------------------- constants
-const SIZE = 60, GRID = 96, N = GRID + 1, STEP = SIZE / GRID;
-const VOID = -2.6, WATER_LEVEL = 0.05, ISLAND_R = 29.2;
-const MAX_TREES = 380, MAX_HOUSES = 36, MAX_FLOWERS = 700, MAX_CLOUDS = 22;
+const SIZE = 120, GRID = 128, N = GRID + 1, STEP = SIZE / GRID;
+const VOID = -2.6, WATER_LEVEL = 0.05, ISLAND_R = 58.4;
+const MAX_TREES = 700, MAX_HOUSES = 72, MAX_FLOWERS = 1100, MAX_CLOUDS = 36;
 
 const state = { brush: 'meadow', mode: 'paint', brushSize: 4.5, time: 'morning', lifePercent: 0, muted: false };
 
@@ -321,8 +348,8 @@ function fanfare() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.45, 'tria
 
 // ---------------------------------------------------------------- three setup
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 600);
-camera.position.set(36, 30, 44);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.2, 1200);
+camera.position.set(66, 52, 78);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -331,16 +358,16 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
 document.body.appendChild(renderer.domElement);
-scene.fog = new THREE.Fog(0xcfe8ff, 150, 420);
+scene.fog = new THREE.Fog(0xcfe8ff, 260, 760);
 
 const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x8a9a5b, 0.75);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2cc, 2.2);
-sun.position.set(30, 45, 25);
+sun.position.set(60, 88, 50);
 sun.castShadow = true;
 const sm = innerWidth < 720 ? 1024 : 2048;
 sun.shadow.mapSize.set(sm, sm);
-Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
+Object.assign(sun.shadow.camera, { left: -82, right: 82, top: 82, bottom: -82, near: 1, far: 300 });
 sun.shadow.bias = -0.0008;
 sun.shadow.normalBias = 0.03;
 scene.add(sun);
@@ -352,7 +379,7 @@ const skyUniforms = {
   glowColor: { value: new THREE.Color('#fff4d6') },
   sunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3).normalize() },
 };
-const sky = new THREE.Mesh(new THREE.SphereGeometry(260, 32, 20), new THREE.ShaderMaterial({
+const sky = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 20), new THREE.ShaderMaterial({
   uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false,
   vertexShader: 'varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: 'uniform vec3 topColor; uniform vec3 bottomColor; uniform vec3 glowColor; uniform vec3 sunDir; varying vec3 vP; void main(){ vec3 d = normalize(vP); float h = d.y; vec3 c = mix(bottomColor, topColor, pow(clamp(h + 0.08, 0.0, 1.0), 0.55)); float s = max(dot(d, normalize(sunDir)), 0.0); c += glowColor * pow(s, 6.0) * 0.35; c = mix(c, bottomColor, smoothstep(0.0, -0.35, h) * 0.6); gl_FragColor = vec4(c, 1.0); }',
@@ -450,7 +477,7 @@ const heightAt = (x, z) => sampleArr(current, x, z);
 const targetAt = (x, z) => sampleArr(target, x, z);
 
 // void grid + mist
-const gridHelper = new THREE.GridHelper(SIZE, 24, 0xffffff, 0xdff6ff);
+const gridHelper = new THREE.GridHelper(SIZE, 40, 0xffffff, 0xdff6ff);
 gridHelper.position.y = -1.35;
 gridHelper.material.transparent = true; gridHelper.material.opacity = 0.55; gridHelper.material.depthWrite = false;
 scene.add(gridHelper);
@@ -743,7 +770,7 @@ scene.add(ring);
 // ---------------------------------------------------------------- painting
 let strokeChanged = false;
 function insideIsland(x, z) { return Math.hypot(x, z) <= ISLAND_R + 0.6; }
-function edgeMask(x, z) { const d = Math.hypot(x, z); return 1 - smoothstep((d - (ISLAND_R - 3.0)) / 3.0); }
+function edgeMask(x, z) { const d = Math.hypot(x, z); return 1 - smoothstep((d - (ISLAND_R - 5.5)) / 5.5); }
 
 function applyTerrain(brush, wx, wz, radius) {
   let changed = false;
@@ -928,7 +955,7 @@ function clearWorld() {
   treesData.length = 0; flowersData.length = 0; housesData.length = 0; cloudsData.length = 0;
   rebuildTrees(); rebuildFlowers(); rebuildHouses(); rebuildClouds();
   terrainDirty = true; syncTerrain(true);
-  if (typeof v2 !== 'undefined') v2.reset();
+  if (typeof v2 !== 'undefined') v2.reset(); if (typeof v3 !== 'undefined') v3.reset();
   updateProgress(true);
   hintEl.style.opacity = 1;
 }
@@ -940,27 +967,27 @@ function starterIsland() {
   treesData.length = 0; flowersData.length = 0; housesData.length = 0; cloudsData.length = 0;
   rebuildTrees(); rebuildFlowers(); rebuildHouses(); rebuildClouds();
   const P = (b, x, z, r) => paintAt(b, x, z, r);
-  // meadow base with lobes
-  P('meadow', 0, 0, 17); P('meadow', -10, -6, 11); P('meadow', 10, 7, 11); P('meadow', -12, 9, 9); P('meadow', 12, -9, 9);
-  P('meadow', 0, -14, 9); P('meadow', 16, 2, 8); P('meadow', -17, 0, 8); P('meadow', 2, 15, 9);
-  // mountains at the back
-  P('mountain', -15, -14, 8); P('mountain', 16, -15, 7.5); P('mountain', 1, -19, 6.5);
-  // lake + pond
-  P('water', 7, 3, 6.5); P('water', 11, 7, 4.5); P('water', -3, 13, 4);
-  // forests
-  for (const [x, z, r] of [[-11, -3, 6], [-14, 5, 5], [14, -5, 5], [-6, -12, 4], [18, 8, 4]]) for (let k = 0; k < 7; k++) P('forest', x + (Math.random() - 0.5) * r, z + (Math.random() - 0.5) * r, r * 0.7);
-  // village
-  for (const [x, z] of [[-4, 5], [-8, 8], [-2, 9], [-7, 2], [0, 3], [-12, 12]]) for (let k = 0; k < 3; k++) P('village', x + (Math.random() - 0.5) * 2, z + (Math.random() - 0.5) * 2, 3);
-  // flowers
-  for (const [x, z, r] of [[-1, -4, 7], [5, -8, 5], [-15, -1, 4], [3, 12, 4], [14, 12, 5], [-4, 14, 4]]) for (let k = 0; k < 4; k++) P('flowers', x + (Math.random() - 0.5) * r, z + (Math.random() - 0.5) * r, r * 0.8);
-  // clouds
-  for (const [x, z] of [[-12, -10], [12, 10], [0, 16], [-18, 8], [16, -2]]) for (let k = 0; k < 3; k++) P('clouds', x, z, 5);
+  // doubled meadow continent with coastal lobes
+  P('meadow', 0, 0, 32); P('meadow', -20, -12, 22); P('meadow', 20, 14, 22); P('meadow', -24, 18, 18); P('meadow', 24, -18, 18);
+  P('meadow', 0, -28, 18); P('meadow', 32, 4, 16); P('meadow', -34, 0, 16); P('meadow', 4, 30, 18);
+  // northern mountain range for stone & ore mining
+  P('mountain', -28, -26, 14); P('mountain', 28, -28, 13); P('mountain', 2, -35, 12); P('mountain', -8, -32, 10);
+  // central lake + coastal bay
+  P('water', 16, 8, 11); P('water', 24, 16, 8.5); P('water', -6, 28, 7.5);
+  // lush forests across multiple groves
+  for (const [x, z, r] of [[-24, -6, 11], [-28, 12, 10], [28, -10, 10], [-14, -22, 8], [34, 16, 8], [12, -18, 8]]) for (let k = 0; k < 9; k++) P('forest', x + (Math.random() - 0.5) * r * 1.4, z + (Math.random() - 0.5) * r * 1.4, r * 0.65);
+  // starter village core
+  for (const [x, z] of [[-8, 8], [-14, 14], [-4, 16], [-12, 4], [0, 6], [-20, 20], [4, 12], [-6, -2]]) for (let k = 0; k < 3; k++) P('village', x + (Math.random() - 0.5) * 3.5, z + (Math.random() - 0.5) * 3.5, 4);
+  // flower meadows
+  for (const [x, z, r] of [[-2, -8, 12], [10, -14, 9], [-30, -2, 8], [6, 22, 8], [26, 22, 9], [-10, 26, 8]]) for (let k = 0; k < 5; k++) P('flowers', x + (Math.random() - 0.5) * r * 1.3, z + (Math.random() - 0.5) * r * 1.3, r * 0.75);
+  // high clouds
+  for (const [x, z] of [[-24, -20], [24, 20], [0, 32], [-36, 16], [32, -4], [-18, -32]]) for (let k = 0; k < 3; k++) P('clouds', x, z, 7);
   removeInvalidProps();
   current.set(target);
   terrainDirty = true; syncTerrain(true);
   hideHint();
   updateProgress(true);
-  if (typeof v2 !== 'undefined') v2.onStarterIsland();
+  if (typeof v2 !== 'undefined') v2.onStarterIsland(); if (typeof v3 !== 'undefined') v3.onStarterIsland();
   toast('🌈 Starter Island painted!', 'Watch your villagers build & evolve!');
   fanfare();
 }
@@ -1290,7 +1317,7 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
-controls.minDistance = 18; controls.maxDistance = 120;
+controls.minDistance = 24; controls.maxDistance = 240;
 controls.maxPolarAngle = 1.45;
 controls.target.set(0, 0, 0);
 controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
@@ -1300,11 +1327,11 @@ controls.update();
 window.addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.fov = innerWidth < 600 ? 62 : 50;
-  if (innerWidth < 600 && !window.__wpCamInit) { camera.position.set(44, 40, 56); window.__wpCamInit = true; }
+  if (innerWidth < 600 && !window.__wpCamInit) { camera.position.set(82, 68, 98); window.__wpCamInit = true; }
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-if (innerWidth < 600) { camera.fov = 62; camera.position.set(44, 40, 56); camera.updateProjectionMatrix(); window.__wpCamInit = true; }
+if (innerWidth < 600) { camera.fov = 62; camera.position.set(82, 68, 98); camera.updateProjectionMatrix(); window.__wpCamInit = true; }
 
 
 // ---------------------------------------------------------------- v2.0 Living World Simulation
@@ -2555,8 +2582,8 @@ function updateCivHud(s) {
   stPopEl.textContent = andCount > 0 ? totalPop + ' (' + andCount + '🤖)' : String(totalPop);
   stWoodEl.textContent = String(resObj.wood || 0);
   stFoodEl.textContent = String(resObj.food || 0);
-  stFishEl.textContent = String(resObj.fish || 0);
-  stStoneEl.textContent = String(resObj.stone || 0);
+  if (stFishEl) stFishEl.textContent = String(resObj.fish || 0);
+  if (stStoneEl) stStoneEl.textContent = String(resObj.stone || 0); if (typeof updateV3Hud === 'function') updateV3Hud();
 
   document.querySelectorAll('#speedSeg button').forEach(b => {
     b.classList.toggle('active', Number(b.dataset.speed) === s.speed);
@@ -2598,6 +2625,1069 @@ timeCompareSlider.addEventListener('input', () => {
 returnPresentBtn.addEventListener('click', () => v2.returnToPresent());
 
 // ---------------------------------------------------------------- debug hook
+
+// === v3.0 Local-AI Modules ===
+function createV3Models(THREE) {
+  const mats = new Map();
+  const M = (hex, opts = {}) => {
+    const key = hex + JSON.stringify(opts);
+    if (!mats.has(key)) {
+      const isStd = !!opts.metalness || !!opts.emissive;
+      const m = isStd ? new THREE.MeshStandardMaterial({ color: hex, flatShading: true, roughness: opts.roughness ?? 0.85, metalness: opts.metalness ?? 0, emissive: opts.emissive ?? 0x000000, emissiveIntensity: opts.emissiveIntensity ?? 1 }) : new THREE.MeshLambertMaterial({ color: hex });
+      mats.set(key, m);
+    }
+    return mats.get(key);
+  };
+  const A = (p, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, cast = true) => {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = cast; p.add(m); return m;
+  };
+  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const C = (r, h, s = 8) => new THREE.CylinderGeometry(r, r, h, s);
+  const S = (r, w = 10, h = 8) => new THREE.SphereGeometry(r, w, h);
+  const P = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+
+  function buildHuman({ era = 0, job = 'idle', isAndroid = false, skinColor = '#e8b07d', outfitColor = '#5b8a72' } = {}) {
+    const g = new THREE.Group();
+    const skin = M(isAndroid ? '#c9d6dd' : skinColor), out = M(outfitColor), dark = M('#3a2f28'), pants = M(era >= 2 ? '#2e3a4a' : '#6b5236');
+    const torsoMat = isAndroid ? M('#b8c4cc', { metalness: .7, roughness: .35 }) : out;
+    // legs pivoted at hip y=0.48
+    const mkLeg = (sx) => { const p = P(g, sx * 0.11, 0.48, 0); A(p, B(0.13, 0.46, 0.15), pants, 0, -0.23, 0); A(p, B(0.14, 0.08, 0.22), dark, 0, -0.47, 0.03); return p; };
+    const leftLeg = mkLeg(-1), rightLeg = mkLeg(1);
+    // torso
+    if (era === 0 && !isAndroid) A(g, C(0.19, 0.42, 8), out, 0, 0.68, 0);
+    else if (era === 1 && !isAndroid) { A(g, B(0.4, 0.44, 0.24), out, 0, 0.7, 0); A(g, B(0.42, 0.08, 0.26), dark, 0, 0.5, 0); }
+    else if (era === 2 && !isAndroid) { A(g, B(0.38, 0.42, 0.22), out, 0, 0.7, 0); A(g, B(0.39, 0.1, 0.23), M('#222'), 0, 0.94, 0); }
+    else if (isAndroid) { A(g, B(0.36, 0.44, 0.22), torsoMat, 0, 0.7, 0); A(g, B(0.3, 0.06, 0.05), M('#00e5ff', { emissive: '#00e5ff', emissiveIntensity: 2 }), 0, 0.72, 0.12); }
+    else { A(g, B(0.38, 0.46, 0.23), out, 0, 0.71, 0); A(g, B(0.4, 0.07, 0.25), dark, 0, 0.52, 0); A(g, B(0.1, 0.3, 0.02), M('#f2f2f2'), 0, 0.68, 0.12); }
+    // arms pivoted at shoulder y=0.88
+    const mkArm = (sx) => { const p = P(g, sx * 0.27, 0.88, 0); A(p, C(0.055, 0.36, 6), torsoMat, 0, -0.18, 0); A(p, S(0.06), skin, 0, -0.38, 0); return p; };
+    const leftArm = mkArm(-1), rightArm = mkArm(1);
+    // head
+    const head = P(g, 0, 1.02, 0);
+    A(head, B(0.26, 0.28, 0.26), skin, 0, 0.12, 0);
+    if (isAndroid) {
+      A(head, B(0.27, 0.09, 0.27), M('#00e5ff', { emissive: '#00e5ff', emissiveIntensity: 2.5 }), 0, 0.14, 0.01);
+      A(head, B(0.28, 0.06, 0.28), dark, 0, -0.02, 0);
+    } else if (era === 1 && job === 'build') A(head, C(0.17, 0.12, 8), M('#e8a33d'), 0, 0.3, 0);
+    else if (era >= 2) A(head, B(0.27, 0.08, 0.27), dark, 0, 0.29, 0);
+    else { A(head, B(0.28, 0.1, 0.28), M('#5a3a22'), 0, 0.3, -0.02); }
+    // tool on rightArm
+    const t = P(rightArm, 0, -0.4, 0.05);
+    if (job === 'chop') { A(t, C(0.025, 0.42, 6), M('#8a5a30'), 0, -0.15, 0); A(t, B(0.16, 0.14, 0.03), M('#9aa3ab', { metalness: .7 }), 0.06, 0.08, 0); }
+    else if (job === 'mine') { A(t, C(0.025, 0.44, 6), M('#8a5a30'), 0, -0.12, 0); A(t, B(0.34, 0.05, 0.05), M('#9aa3ab', { metalness: .7 }), 0, 0.1, 0); }
+    else if (job === 'hunt') { const bow = A(t, new THREE.TorusGeometry(0.22, 0.02, 6, 12, Math.PI), M('#8a5a30'), 0, -0.1, 0, 0, 0, -Math.PI / 2); A(t, C(0.008, 0.44, 4), M('#eeeeee'), 0, -0.1, 0, 0, 0, Math.PI / 2); }
+    else if (job === 'farm') { A(t, C(0.025, 0.38, 6), M('#8a5a30'), 0, -0.12, 0); A(t, B(0.22, 0.04, 0.14), M('#9aa3ab', { metalness: .5 }), 0.08, 0.06, 0); }
+    else if (job === 'build') { A(t, C(0.025, 0.32, 6), M('#8a5a30'), 0, -0.1, 0); A(t, B(0.1, 0.12, 0.06), M('#9aa3ab', { metalness: .7 }), 0, 0.08, 0); }
+    else if (job === 'trade') A(t, B(0.24, 0.2, 0.24), M('#b07d4a'), 0, -0.14, 0);
+    else if (job === 'civic') A(t, B(0.18, 0.24, 0.04), M('#e8dcc0'), 0, -0.14, 0, 0, 0, 0.15);
+    g.userData = { leftArm, rightArm, leftLeg, rightLeg, head, isAndroid };
+    return g;
+  }
+
+  function buildAnimal(type) {
+    const g = new THREE.Group();
+    let bodyC, headC;
+    if (type === 'deer') { bodyC = '#b07a4a'; headC = '#9c6a3e'; }
+    else if (type === 'boar') { bodyC = '#7a5a48'; headC = '#6b4d3d'; }
+    else { bodyC = '#e8e0d0'; headC = '#f2ead8'; }
+    const bm = M(bodyC), hm = M(headC);
+    const by = type === 'rabbit' ? 0.32 : 0.55;
+    A(g, S(0.42, 10, 8), bm, 0, by, 0).scale.set(1.25, 0.85, 1);
+    if (type === 'deer') A(g, C(0.06, 0.35, 6), bm, 0, by + 0.3, -0.45, 0.5);
+    // head
+    const hp = P(g, 0, by + 0.22, 0.52);
+    if (type === 'rabbit') { A(hp, B(0.26, 0.24, 0.3), hm, 0, 0.05, 0); A(hp, B(0.07, 0.34, 0.04), M('#f8f2e8'), -0.08, 0.32, 0); A(hp, B(0.07, 0.34, 0.04), M('#f8f2e8'), 0.08, 0.32, 0); }
+    else if (type === 'boar') { A(hp, B(0.28, 0.26, 0.42), hm, 0, 0, 0.1); A(hp, C(0.05, 0.12, 6), M('#f2ead8'), -0.13, -0.06, 0.3, Math.PI / 2, 0, 0.4); A(hp, C(0.05, 0.12, 6), M('#f2ead8'), 0.13, -0.06, 0.3, Math.PI / 2, 0, -0.4); }
+    else { A(hp, B(0.24, 0.26, 0.34), hm, 0, 0.02, 0.08); A(hp, S(0.09), M('#222'), -0.1, 0.14, 0.28); A(hp, S(0.09), M('#222'), 0.1, 0.14, 0.28); }
+    if (type === 'deer') {
+      [-1, 1].forEach(s => { const a = P(hp, s * 0.1, 0.22, -0.05); A(a, C(0.025, 0.34, 5), M('#6b4a2e'), 0, 0.17, 0, 0, 0, s * 0.25); A(a, C(0.02, 0.16, 5), M('#6b4a2e'), 0.06 * s, 0.3, 0, 0, 0, s * 0.7); });
+    }
+    // tail
+    if (type === 'rabbit') A(g, S(0.11), M('#ffffff'), 0, by + 0.08, -0.52);
+    else if (type === 'deer') A(g, B(0.1, 0.22, 0.06), M('#f2ead8'), 0, by + 0.15, -0.5, 0.4);
+    else A(g, C(0.02, 0.18, 5), bm, 0, by + 0.12, -0.48, 0.6);
+    // legs
+    const legs = [];
+    [[-0.24, 0.3], [0.24, 0.3], [-0.24, -0.32], [0.24, -0.32]].forEach(([x, z]) => {
+      const p = P(g, x, by - 0.1, z); A(p, C(0.045, by - 0.08, 6), bm, 0, -(by - 0.08) / 2, 0); legs.push(p);
+    });
+    g.userData.legs = legs;
+    return g;
+  }
+
+  function buildCivicBuilding(type, era = 1) {
+    const g = new THREE.Group();
+    const wall = M('#e8dcc0'), stone = M('#9a958c'), wood = M('#8a5a30'), roofM = M('#7a4a3a');
+    if (type === 'school') {
+      A(g, B(2.6, 1.4, 1.8), M('#b06a52'), 0, 0.7, 0);
+      A(g, B(2.8, 0.12, 2.0), stone, 0, 1.46, 0);
+      const r = A(g, new THREE.ConeGeometry(2.0, 0.9, 4), roofM, 0, 1.95, 0); r.rotation.y = Math.PI / 4; r.scale.set(1.15, 1, 0.75);
+A(g, B(0.2, 0.8, 0.2), M('#3a2f28'), 0, 1.6, 0.9); A(g, B(0.1, 0.4, 0.1), M('#e8dcc0'), 0, 1.8, 0.9);
+      // windows
+      A(g, B(0.3, 0.4, 0.05), M('#a0c0d0'), -0.9, 0.9, 0.9); A(g, B(0.3, 0.4, 0.05), M('#a0c0d0'), 0.9, 0.9, 0.9);
+      A(g, B(0.3, 0.4, 0.05), M('#a0c0d0'), -0.9, 0.9, -0.9); A(g, B(0.3, 0.4, 0.05), M('#a0c0d0'), 0.9, 0.9, -0.9);
+      // bell tower
+      const tower = P(g, 1.2, 0, 0); A(tower, B(0.6, 1.8, 0.6), M('#b06a52'), 0, 0.9, 0); A(tower, B(0.7, 0.1, 0.7), stone, 0, 1.8, 0);
+      const bell = A(tower, S(0.15), M('#e8a33d'), 0, 2.1, 0); bell.scale.set(1, 1.5, 1);
+    } else if (type === 'library') {
+      A(g, B(3.0, 1.6, 2.0), M('#e8dcc0'), 0, 0.8, 0);
+      A(g, B(3.2, 0.12, 2.2), stone, 0, 1.66, 0);
+      // columns
+      for (let i = 0; i < 4; i++) {
+        const x = -1.2 + i * 0.8;
+        A(g, C(0.15, 1.2, 8), M('#9a958c'), x, 0.6, 0.7);
+        A(g, C(0.15, 0.1, 8), M('#9a958c'), x, 1.3, 0.7);
+        A(g, C(0.15, 0.1, 8), M('#9a958c'), x, 0.1, 0.7);
+      }
+      // pediment
+      const ped = A(g, new THREE.ConeGeometry(2.0, 0.6, 3), roofM, 0, 1.9, 0); ped.rotation.y = Math.PI / 4;
+    } else if (type === 'factory') {
+      A(g, B(3.0, 1.8, 1.5), M('#b06a52'), 0, 0.9, 0);
+      A(g, B(3.2, 0.12, 1.7), stone, 0, 1.86, 0);
+      // brick hall
+      for (let i = 0; i < 5; i++) {
+        const x = -1.0 + i * 0.5;
+        A(g, B(0.2, 0.4, 0.1), M('#7a4a3a'), x, 1.0, 0.6);
+      }
+      // twin smokestacks
+      const stack1 = P(g, -1.0, 0, 0); A(stack1, B(0.3, 1.2, 0.3), M('#5a4a42'), 0, 0.6, 0);
+      const stack2 = P(g, 1.0, 0, 0); A(stack2, B(0.3, 1.2, 0.3), M('#5a4a42'), 0, 0.6, 0);
+    } else if (type === 'hospital') {
+      A(g, B(2.8, 1.6, 2.0), M('#e8dcc0'), 0, 0.8, 0);
+      A(g, B(3.0, 0.12, 2.2), stone, 0, 1.66, 0);
+      // white cross emblem
+      const cross = P(g, 0, 1.7, 0); A(cross, B(0.4, 0.05, 0.4), M('#ffffff'), 0, 0, 0); A(cross, B(0.05, 0.4, 0.4), M('#ffffff'), 0, 0, 0);
+      // helipad
+      const pad = P(g, 0, 0, 0); A(pad, B(1.2, 0.05, 1.2), M('#9a958c'), 0, -0.025, 0);
+    } else if (type === 'market') {
+      A(g, B(3.0, 1.4, 2.0), M('#e8dcc0'), 0, 0.7, 0);
+      A(g, B(3.2, 0.12, 2.2), stone, 0, 1.46, 0);
+      // wooden stalls
+      for (let i = 0; i < 5; i++) {
+        const x = -1.2 + i * 0.6;
+        A(g, B(0.4, 0.8, 0.3), wood, x, 0.4, 0.7);
+      }
+      // colorful awnings
+      for (let i = 0; i < 5; i++) {
+        const x = -1.2 + i * 0.6;
+        A(g, B(0.4, 0.05, 0.8), M('#ff0000'), x, 0.9, 0.7);
+        A(g, B(0.4, 0.05, 0.8), M('#00ff00'), x, 0.9, 0.7);
+        A(g, B(0.4, 0.05, 0.8), M('#0000ff'), x, 0.9, 0.7);
+      }
+    } else if (type === 'port') {
+      // pier
+      A(g, B(3.0, 0.2, 1.0), M('#9a958c'), 0, -0.1, 0);
+      // warehouse
+      A(g, B(2.0, 1.2, 1.0), M('#e8dcc0'), 0, 0.6, 0);
+      A(g, B(2.2, 0.12, 1.2), stone, 0, 1.26, 0);
+      // crane
+      const crane = P(g, 1.5, 0, 0); A(crane, B(0.1, 1.0, 0.1), M('#9a958c'), 0, 0.5, 0);
+      A(crane, B(0.3, 0.1, 0.3), M('#9a958c'), 0, 1.0, 0);
+    } else if (type === 'farm') {
+      // barn
+      A(g, B(2.4, 1.2, 1.6), M('#e8dcc0'), 0, 0.6, 0);
+      A(g, B(2.6, 0.12, 1.8), stone, 0, 1.26, 0);
+      // silo
+      const silo = P(g, -1.2, 0, 0); A(silo, C(0.5, 1.5, 8), M('#e8dcc0'), 0, 0.75, 0);
+      // fenced crop rows
+      for (let i = 0; i < 4; i++) {
+        const z = -0.6 + i * 0.3;
+        A(g, B(2.0, 0.1, 0.05), M('#8a5a30'), 0, 0.05, z);
+      }
+    } else if (type === 'mine') {
+      // rocky timber entrance
+      A(g, B(2.0, 1.0, 1.0), M('#9a958c'), 0, 0.5, 0);
+      A(g, B(2.2, 0.12, 1.2), stone, 0, 1.06, 0);
+      // ore cart rails
+      for (let i = 0; i < 3; i++) {
+        const z = -0.5 + i * 0.25;
+        A(g, B(2.0, 0.05, 0.05), M('#9a958c'), 0, 0.025, z);
+      }
+    } else if (type === 'launchpad') {
+      // concrete pad
+      A(g, B(3.0, 0.1, 2.0), M('#9a958c'), 0, -0.05, 0);
+      // gantry tower
+      const gantry = P(g, 0, 0, 0); A(gantry, B(0.2, 1.5, 0.2), M('#9a958c'), 0, 0.75, 0);
+      // rocket
+      const rocket = P(g, 0, 1.5, 0); A(rocket, C(0.3, 1.0, 8), M('#b06a52'), 0, 0.5, 0);
+    }
+    return g;
+  }
+
+  function buildHouse(era = 0) {
+    const g = new THREE.Group();
+    if (era === 0) {
+      // primitive thatched hut
+      A(g, B(1.8, 0.8, 1.8), M('#b06a52'), 0, 0.4, 0);
+      const roof = A(g, new THREE.ConeGeometry(1.2, 0.6, 4), M('#7a4a3a'), 0, 1.0, 0); roof.rotation.y = Math.PI / 4;
+    } else if (era === 1) {
+      // timber cottage
+      A(g, B(2.0, 1.0, 1.8), M('#e8dcc0'), 0, 0.5, 0);
+const roof = A(g, B(2.4, 0.2, 2.0), M('#7a4a3a'), 0, 1.2, 0);
+      const chimney = A(g, B(0.3, 0.8, 0.3), M('#555'), 0, 1.6, 0.5);
+    } else if (era === 2) {
+      // brick townhouse
+      A(g, B(2.0, 1.5, 1.8), M('#c05030'), 0, 0.75, 0);
+      const roof = A(g, new THREE.TetrahedronGeometry(1.5, 0), M('#a02020'), 0, 1.8, 0);
+      // windows
+      A(g, B(0.3, 0.4, 0.05), M('#87ceeb'), -0.6, 0.9, 0.9);
+      A(g, B(0.3, 0.4, 0.05), M('#87ceeb'), 0.6, 0.9, 0.9);
+      A(g, B(0.3, 0.4, 0.05), M('#87ceeb'), -0.6, 0.3, 0.9);
+      A(g, B(0.3, 0.4, 0.05), M('#87ceeb'), 0.6, 0.3, 0.9);
+    } else if (era === 3) {
+      // futuristic dome tower
+      const base = A(g, C(1.2, 2.0, 32), M('#ffffff'), 0, 1.0, 0);
+      const dome = A(g, new THREE.SphereGeometry(1.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M('#ffffff'), 0, 2.0, 0);
+      const trim = A(g, new THREE.TorusGeometry(1.2, 0.1, 8, 32), M('#00ffff'), 0, 2.0, 0);
+      trim.rotation.x = Math.PI / 2;
+    }
+    return g;
+  }
+
+  function buildRoadTile(era = 0, shape = 'straight', tileSize = 3.2) {
+    const g = new THREE.Group();
+    if (era === 0) {
+      A(g, B(tileSize, 0.04, tileSize), M('#8b4513'), 0, 0.02, 0);
+    } else if (era === 1) {
+      A(g, B(tileSize, 0.04, tileSize), M('#696969'), 0, 0.02, 0);
+    } else if (era === 2) {
+      const road = A(g, B(tileSize, 0.04, tileSize), M('#333'), 0, 0.02, 0);
+      if (shape === 'straight') {
+        A(g, B(0.1, 0.04, tileSize * 0.8), M('#ffcc00'), 0, 0.03, 0);
+      } else if (shape === 'corner') {
+        A(g, B(0.1, 0.04, tileSize * 0.4), M('#ffcc00'), -tileSize * 0.3, 0.03, tileSize * 0.3);
+      } else if (shape === 'cross') {
+        A(g, B(0.1, 0.04, tileSize * 0.8), M('#ffcc00'), 0, 0.03, 0);
+        A(g, B(tileSize * 0.8, 0.04, 0.1), M('#ffcc00'), 0, 0.03, 0);
+      }
+    } else if (era === 3) {
+      const road = A(g, B(tileSize, 0.04, tileSize), M('#111'), 0, 0.02, 0);
+      const edge1 = A(g, B(0.05, 0.04, tileSize), M('#00ffff', { emissive: '#00ffff', emissiveIntensity: 0.5 }), -tileSize * 0.45, 0.03, 0);
+      const edge2 = A(g, B(0.05, 0.04, tileSize), M('#00ffff', { emissive: '#00ffff', emissiveIntensity: 0.5 }), tileSize * 0.45, 0.03, 0);
+    }
+    return g;
+  }
+
+  function buildVehicle(type = 'cart', era = 0) {
+    const g = new THREE.Group();
+    if (type === 'cart') {
+      A(g, B(1.2, 0.4, 0.6), M('#8b4513'), 0, 0.2, 0);
+      A(g, B(0.2, 0.6, 0.2), M('#555'), -0.6, 0.7, 0.3);
+      A(g, B(0.2, 0.6, 0.2), M('#555'), -0.6, 0.7, -0.3);
+      A(g, B(0.2, 0.6, 0.2), M('#555'), 0.6, 0.7, 0.3);
+      A(g, B(0.2, 0.6, 0.2), M('#555'), 0.6, 0.7, -0.3);
+    } else if (type === 'car') {
+      A(g, B(1.5, 0.4, 0.8), M('#ff0000'), 0, 0.2, 0);
+      A(g, B(0.6, 0.3, 0.5), M('#0000ff'), 0, 0.4, 0);
+    } else if (type === 'truck') {
+      A(g, B(1.8, 0.6, 1.0), M('#008000'), 0, 0.3, 0);
+      A(g, B(0.5, 0.4, 0.7), M('#0000ff'), 0, 0.5, 0.4);
+    } else if (type === 'boat' || type === 'ship' || type === 'tradeShip') {
+      A(g, B(2.0, 0.2, 0.6), M('#8b4513'), 0, 0.1, 0);
+      if (era <= 1) {
+        A(g, C(0.05, 1.8, 6), M('#6b4423'), 0, 1.0, 0);
+        A(g, B(0.05, 1.2, 0.9), M('#f5efe0'), 0.04, 1.1, 0);
+      } else {
+        A(g, B(2.6, 0.45, 0.9), M('#334e68'), 0, 0.22, 0);
+        A(g, B(0.6, 0.5, 0.7), M('#e2e8f0'), -0.8, 0.65, 0);
+        A(g, B(0.7, 0.35, 0.6), M('#d9534f'), 0.2, 0.58, 0);
+        A(g, B(0.7, 0.35, 0.6), M('#f0ad4e'), 0.95, 0.58, 0);
+      }
+    } else {
+      // hovercraft / flyer
+      A(g, B(1.6, 0.28, 0.85), M('#e2ecf5', { metalness: 0.5, roughness: 0.3 }), 0, 0.25, 0);
+      A(g, B(0.7, 0.22, 0.55), M('#38bdf8', { emissive: '#00e5ff', emissiveIntensity: 0.7 }), 0.1, 0.44, 0);
+      A(g, B(1.7, 0.08, 0.92), M('#00e5ff', { emissive: '#00e5ff', emissiveIntensity: 0.8 }), 0, 0.1, 0);
+    }
+    return g;
+  }
+
+  return { buildHuman, buildAnimal, buildCivicBuilding, buildCivic: buildCivicBuilding, buildHouse, buildRoadTile, buildVehicle };
+}
+
+function createV3EconomyTown(THREE, ctx) {
+  const TILE = 3.2;
+  const econ = { wood: 24, food: 20, stone: 8, ore: 0, goods: 0, money: 15, tradeCount: 0, lastTrade: 'None' };
+  const roadMap = new Map();
+  const civics = [];
+  let forestTimer = 0, placed = false;
+
+  const key = (gx, gz) => gx + ',' + gz;
+  const snap = v => Math.round(v / TILE);
+  const dist2 = (x1, z1, x2, z2) => { const dx = x1 - x2, dz = z1 - z2; return dx * dx + dz * dz; };
+
+  function clearRoads() {
+    for (const r of roadMap.values()) if (r.mesh && r.mesh.parent) ctx.scene.remove(r.mesh);
+    roadMap.clear();
+  }
+  function clearCivics() {
+    for (const c of civics) if (c.mesh && c.mesh.parent) ctx.scene.remove(c.mesh);
+    civics.length = 0;
+  }
+
+  function addRoad(gx, gz, era) {
+    const k = key(gx, gz);
+    if (roadMap.has(k)) { roadMap.get(k).era = Math.max(roadMap.get(k).era, era); return; }
+    const x = gx * TILE, z = gz * TILE;
+    if (!ctx.insideIsland(x, z) || ctx.heightAt(x, z) <= ctx.WATER_LEVEL + 0.15) return;
+    roadMap.set(k, { gx, gz, x, z, era, mesh: null, shape: 'straight' });
+  }
+  function lineRoad(x1, z1, x2, z2, era) {
+    let gx = snap(x1), gz = snap(z1);
+    const tx = snap(x2), tz = snap(z2);
+    addRoad(gx, gz, era);
+    while (gx !== tx || gz !== tz) {
+      if (Math.abs(tx - gx) >= Math.abs(tz - gz)) gx += Math.sign(tx - gx); else gz += Math.sign(tz - gz);
+      addRoad(gx, gz, era);
+    }
+  }
+  function refreshRoadMeshes() {
+    for (const r of roadMap.values()) {
+      const n = roadMap.has(key(r.gx, r.gz - 1)), s = roadMap.has(key(r.gx, r.gz + 1));
+      const e = roadMap.has(key(r.gx + 1, r.gz)), w = roadMap.has(key(r.gx - 1, r.gz));
+      const cnt = (n ? 1 : 0) + (s ? 1 : 0) + (e ? 1 : 0) + (w ? 1 : 0);
+      let shape = 'straight', rot = 0;
+      if (cnt >= 3) shape = 'cross';
+      else if (cnt === 2 && ((n && s) || (e && w))) { shape = 'straight'; rot = n ? 0 : Math.PI / 2; }
+      else if (cnt === 2) { shape = 'corner'; rot = e && n ? -Math.PI / 2 : e && s ? 0 : w && n ? Math.PI : Math.PI / 2; }
+      else if (cnt === 1) { shape = 'corner'; rot = n ? Math.PI : s ? 0 : e ? -Math.PI / 2 : Math.PI / 2; }
+      else shape = 'straight';
+      r.shape = shape;
+      const mesh = ctx.models.buildRoadTile(r.era, shape, TILE);
+      if (!mesh) continue;
+      const hC = ctx.heightAt(r.x, r.z);
+      const hX = ctx.heightAt(r.x + 1.2, r.z) - ctx.heightAt(r.x - 1.2, r.z);
+      const hZ = ctx.heightAt(r.x, r.z + 1.2) - ctx.heightAt(r.x, r.z - 1.2);
+      mesh.position.set(r.x, hC + 0.14, r.z);
+      mesh.rotation.z = Math.atan2(hX, 2.4);
+      mesh.rotation.x = -Math.atan2(hZ, 2.4);
+      mesh.rotation.y = rot;
+      ctx.scene.add(mesh);
+      if (r.mesh && r.mesh.parent) ctx.scene.remove(r.mesh);
+      r.mesh = mesh;
+    }
+  }
+
+  function findSpot(candidates, minHouse, minRoad, minCivic, maxTry) {
+    for (let i = 0; i < (maxTry || 40); i++) {
+      const c = candidates[Math.floor(Math.random() * candidates.length)];
+      const x = c.x + (Math.random() - 0.5) * 6, z = c.z + (Math.random() - 0.5) * 6;
+      if (!ctx.insideIsland(x, z) || ctx.heightAt(x, z) <= ctx.WATER_LEVEL + 0.4) continue;
+      let ok = true;
+      for (const h of ctx.getHouses()) if (dist2(x, z, h.position.x, h.position.z) < minHouse * minHouse) { ok = false; break; }
+      if (!ok) continue;
+      for (const r of roadMap.values()) if (dist2(x, z, r.x, r.z) < minRoad * minRoad) { ok = false; break; }
+      if (!ok) continue;
+      for (const cv of civics) if (dist2(x, z, cv.x, cv.z) < minCivic * minCivic) { ok = false; break; }
+      if (ok) return { x, z };
+    }
+    return null;
+  }
+
+  function buildCivics(era) {
+    clearCivics();
+    const houses = ctx.getHouses();
+    if (!houses.length && era === 0) return;
+    let cx = 0, cz = 0;
+    houses.forEach(h => { cx += h.position.x; cz += h.position.z; });
+    cx /= Math.max(1, houses.length); cz /= Math.max(1, houses.length);
+    const center = [{ x: cx, z: cz }, { x: cx + 6, z: cz - 4 }, { x: cx - 6, z: cz + 4 }];
+    const defs = [
+      { id: 'school', type: 'school', era: 1, spots: center },
+      { id: 'market', type: 'market', era: 1, spots: ctx.getCoastSpots().length ? ctx.getCoastSpots() : center },
+      { id: 'mine', type: 'mine', era: 1, spots: ctx.getMountainSpots().length ? ctx.getMountainSpots() : houses.map(h => ({ x: h.position.x, z: h.position.z })) },
+      { id: 'library', type: 'library', era: 2, spots: center },
+      { id: 'hospital', type: 'hospital', era: 2, spots: center },
+      { id: 'factory', type: 'factory', era: 2, spots: [{ x: cx + 18, z: cz }, { x: cx - 18, z: cz }, { x: cx, z: cz + 18 }, { x: cx, z: cz - 18 }] },
+      { id: 'launchpad', type: 'launchpad', era: 3, spots: [{ x: cx + 24, z: cz + 12 }, { x: cx - 24, z: cz - 12 }, { x: cx + 10, z: cz + 26 }] }
+    ];
+    for (const d of defs) {
+      if (era < d.era) continue;
+      const s = findSpot(d.spots, 7, 4.5, 9);
+      if (!s) continue;
+      const mesh = ctx.models.buildCivic ? ctx.models.buildCivic(d.type, era) : null;
+      const y = ctx.heightAt(s.x, s.z);
+      if (mesh) { mesh.position.set(s.x, y, s.z); ctx.scene.add(mesh); }
+      civics.push({ id: d.id, type: d.type, x: s.x, z: s.z, y, era: d.era, mesh });
+    }
+  }
+
+  function rebuildForEra(era) {
+    clearRoads(); buildCivics(era);
+    const houses = ctx.getHouses();
+    if (!houses.length) { placed = true; return; }
+    let cx = 0, cz = 0;
+    houses.forEach(h => { cx += h.position.x; cz += h.position.z; });
+    cx /= houses.length; cz /= houses.length;
+    if (era === 0) {
+      for (let i = 0; i < houses.length - 1; i++) lineRoad(houses[i].position.x, houses[i].position.z, houses[i + 1].position.x, houses[i + 1].position.z, 0);
+      const hub = civics[0];
+      if (hub) lineRoad(cx, cz, hub.x, hub.z, 0);
+    } else if (era === 1) {
+      for (const c of civics) lineRoad(cx, cz, c.x, c.z, 1);
+      for (let i = 0; i < Math.min(4, houses.length); i++) lineRoad(cx, cz, houses[i].position.x, houses[i].position.z, 1);
+    } else {
+      const R = Math.max(10, Math.ceil(Math.hypot(cx, cz) * 0.15) + 6);
+const gx0 = snap(cx - R), gx1 = snap(cx + R);
+      const gz0 = snap(cz - R), gz1 = snap(cz + R);
+      for (let gx = gx0; gx <= gx1; gx += 2) {
+        for (let gz = gz0; gz <= gz1; gz++) addRoad(gx, gz, era);
+      }
+      for (let gz = gz0; gz <= gz1; gz += 2) {
+        for (let gx = gx0; gx <= gx1; gx++) addRoad(gx, gz, era);
+      }
+      for (const c of civics) lineRoad(cx, cz, c.x, c.z, era);
+    }
+    refreshRoadMeshes();
+    placed = true;
+  }
+
+  function addResource(kind, amount) {
+    if (econ[kind] === undefined) return;
+    econ[kind] = Math.max(0, econ[kind] + amount);
+  }
+
+  function runDistantTrade(era = 1) {
+    let summary = '';
+    const trade = { wood: 0, food: 0, ore: 0, goods: 0, money: 0 };
+    if (econ.goods >= 2) {
+      const sold = Math.floor(Math.min(econ.goods, 8));
+      econ.goods -= sold;
+      const earn = sold * (4 + era);
+      econ.money += earn;
+      trade.goods = sold;
+      trade.money = earn;
+      summary = "Export " + sold + " goods +" + earn + "g";
+    } else if (econ.ore >= 4) {
+      const sold = Math.floor(Math.min(econ.ore, 6));
+      econ.ore -= sold;
+      const earn = sold * 3;
+      econ.money += earn;
+      trade.ore = sold;
+      trade.money = earn;
+      summary = "Export " + sold + " ore +" + earn + "g";
+    } else if (econ.wood >= 12) {
+      const sold = Math.floor(Math.min(econ.wood * 0.35, 10));
+      econ.wood -= sold;
+      const earn = sold * 2;
+      econ.money += earn;
+      trade.wood = sold;
+      trade.money = earn;
+      summary = "Export " + sold + " wood +" + earn + "g";
+    }
+    if (econ.food < 10) {
+      const needed = Math.min(5, 10 - econ.food);
+      econ.food += needed;
+      econ.money -= needed * 2;
+      trade.food = needed;
+      trade.money -= needed * 2;
+      summary += summary ? ` and imported ${needed} food` : `Imported ${needed} food`;
+    }
+    econ.tradeCount++;
+    econ.lastTrade = summary || 'No trade';
+    return { ...trade, summary };
+  }
+
+  function tick(dt, era = 0, pop = 1) {
+    forestTimer += dt;
+    if (forestTimer > 3.5 && ctx.getTrees && ctx.spawnTree) {
+      const trees = ctx.getTrees();
+      if (trees.length > 0 && trees.length < 520) {
+        const tree = trees[Math.floor(Math.random() * trees.length)];
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 2.5 + Math.random() * 4;
+        const x = tree.position.x + Math.cos(angle) * dist;
+        const z = tree.position.z + Math.sin(angle) * dist;
+        if (ctx.insideIsland(x, z) && ctx.heightAt(x, z) > ctx.WATER_LEVEL + 0.15) {
+          let ok = true;
+          for (const r of roadMap.values()) if (dist2(x, z, r.x, r.z) < 4) { ok = false; break; }
+          if (ok) for (const c of civics) if (dist2(x, z, c.x, c.z) < 9) { ok = false; break; }
+          if (ok) for (const h of ctx.getHouses()) if (dist2(x, z, h.position.x, h.position.z) < 16) { ok = false; break; }
+          if (ok) ctx.spawnTree(x, z);
+        }
+      }
+      forestTimer = 0;
+    }
+
+    const prod = {
+      wood: -0.05 * pop,
+      food: 0.2 * pop,
+      stone: 0,
+      ore: 0,
+      goods: 0,
+      money: 0
+    };
+
+    if (era >= 1) {
+      const farms = civics.filter(c => c.type === 'farm').length;
+      prod.food += farms * 0.3 * pop;
+      const hunting = civics.filter(c => c.type === 'hunting').length;
+      prod.food += hunting * 0.2 * pop;
+    }
+
+    if (era >= 2) {
+      const mines = civics.filter(c => c.type === 'mine').length;
+      prod.stone += mines * 0.1 * pop;
+      prod.ore += mines * 0.1 * pop;
+      const factories = civics.filter(c => c.type === 'factory').length;
+      if (factories > 0 && econ.wood >= 1 && econ.ore >= 0.5) {
+        const rate = factories * 0.18 * dt;
+        addResource('wood', -rate * 1.5);
+        addResource('ore', -rate);
+        prod.goods += factories * 0.35 * Math.max(1, pop * 0.15);
+      }
+    }
+
+    if (era >= 3) {
+      const launchpads = civics.filter(c => c.type === 'launchpad').length;
+      prod.money += launchpads * 0.45 * Math.max(1, pop * 0.1);
+    }
+
+    for (const [k, v] of Object.entries(prod)) {
+      addResource(k, v * dt);
+    }
+
+    tick._tradeTimer = (tick._tradeTimer || 0) + dt;
+    if (tick._tradeTimer >= 12 && (econ.goods >= 3 || econ.wood >= 18 || econ.ore >= 6)) {
+      tick._tradeTimer = 0;
+      runDistantTrade(era);
+    }
+  }
+
+  function getRoadTiles() {
+    return Array.from(roadMap.values());
+  }
+
+  function getCivics() {
+    return civics;
+  }
+
+  function getSnapshot() {
+    return { ...econ, civicCount: civics.length, roadCount: roadMap.size };
+  }
+
+  function reset() {
+    clearRoads();
+    clearCivics();
+    econ.wood = 24;
+    econ.food = 20;
+    econ.stone = 8;
+    econ.ore = 0;
+    econ.goods = 0;
+    econ.money = 15;
+    econ.tradeCount = 0;
+    econ.lastTrade = 'None';
+    forestTimer = 0;
+    placed = false;
+  }
+
+  return { econ, tick, rebuildForEra, addResource, runDistantTrade, getSnapshot, getRoadTiles, getCivics, reset };
+}
+
+function createV3VehiclesAgents(THREE, ctx) {
+  const { scene, models } = ctx;
+  const agentGroup = new THREE.Group();
+  agentGroup.name = 'v3AgentsGroup';
+  scene.add(agentGroup);
+
+  const villagers = [];
+  const animals = [];
+  const groundVehicles = [];
+  const tradeShips = [];
+
+  const SKIN_TONES = ['#f2c99b', '#e8b07d', '#c98a5a', '#a06a42', '#8a5a38'];
+  const OUTFIT_TONES = ['#4f7d63', '#8c5a3c', '#3e6b89', '#9c4a4a', '#7c6a46', '#4a5568'];
+  const JOBS = ['chop', 'farm', 'mine', 'hunt', 'trade', 'civic'];
+
+  function dist2D(x1, z1, x2, z2) { return Math.hypot(x2 - x1, z2 - z1); }
+  function getNearest(list, x, z) {
+    let best = null, bestD = Infinity;
+    for (const o of list) {
+      const ox = o.position ? o.position.x : o.x;
+      const oz = o.position ? o.position.z : o.z;
+      if (!Number.isFinite(ox) || !Number.isFinite(oz)) continue;
+      const d = dist2D(x, z, ox, oz);
+      if (d < bestD) { bestD = d; best = { obj: o, x: ox, z: oz, dist: d }; }
+    }
+    return best;
+  }
+
+  function randomLandSpot(minH = 0.25) {
+    for (let i = 0; i < 60; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * (ctx.ISLAND_R - 5);
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (ctx.insideIsland(x, z) && ctx.heightAt(x, z) > ctx.WATER_LEVEL + minH) return { x, z };
+    }
+    return { x: 0, z: 0 };
+  }
+
+  class Villager {
+    constructor(job, era, isAndroid) {
+      this.job = job;
+      this.era = era;
+      this.isAndroid = isAndroid;
+      const houses = ctx.getHouses();
+      const home = houses.length ? houses[Math.floor(Math.random() * houses.length)] : randomLandSpot();
+      this.x = (home.position ? home.position.x : home.x) + (Math.random() - 0.5) * 4;
+      this.z = (home.position ? home.position.z : home.z) + (Math.random() - 0.5) * 4;
+      this.y = ctx.heightAt(this.x, this.z);
+      this.tx = this.x; this.tz = this.z;
+      this.speed = isAndroid ? 4.8 : (2.8 + era * 0.45);
+      this.phase = Math.random() * Math.PI * 2;
+      this.workTimer = 0;
+      this.mesh = models.buildHuman({
+        era, job, isAndroid,
+        skinColor: SKIN_TONES[Math.floor(Math.random() * SKIN_TONES.length)],
+        outfitColor: OUTFIT_TONES[Math.floor(Math.random() * OUTFIT_TONES.length)],
+      });
+      this.mesh.position.set(this.x, this.y, this.z);
+      agentGroup.add(this.mesh);
+      this.pickTarget();
+    }
+    pickTarget() {
+      let hit = null;
+      if (this.job === 'chop') hit = getNearest(ctx.getTrees(), this.x, this.z);
+      else if (this.job === 'farm') hit = getNearest(ctx.getFarms(), this.x, this.z);
+      else if (this.job === 'mine') hit = getNearest(ctx.getMountainSpots(), this.x, this.z);
+      else if (this.job === 'hunt') hit = getNearest(animals, this.x, this.z);
+      else if (this.job === 'trade') hit = getNearest(ctx.getDocks().length ? ctx.getDocks() : ctx.town.getCivics(), this.x, this.z);
+      else if (this.job === 'civic') {
+        const civs = ctx.town.getCivics();
+        if (civs.length) {
+          const c = civs[Math.floor(Math.random() * civs.length)];
+          hit = { x: c.x + (Math.random() - 0.5) * 3, z: c.z + (Math.random() - 0.5) * 3 };
+        }
+      }
+      if (hit) { this.tx = hit.x; this.tz = hit.z; this.targetObj = hit.obj || null; }
+      else { const s = randomLandSpot(); this.tx = s.x; this.tz = s.z; this.targetObj = null; }
+    }
+    update(dt) {
+      const dx = this.tx - this.x, dz = this.tz - this.z;
+      const d = Math.hypot(dx, dz);
+      const ud = this.mesh.userData || {};
+      if (d < 1.8) {
+        this.workTimer += dt;
+        const swing = Math.sin(this.workTimer * 9) * 0.9;
+        if (ud.rightArm) ud.rightArm.rotation.x = swing;
+        if (ud.leftArm) ud.leftArm.rotation.x = -swing * 0.4;
+        if (this.workTimer >= 2.2) {
+          this.workTimer = 0;
+          if (this.job === 'chop') {
+            if (ctx.removeTree && ctx.getTrees().length > 18) ctx.removeTree({ x: this.x, z: this.z });
+            ctx.town.addResource('wood', 5);
+          } else if (this.job === 'farm') {
+            ctx.town.addResource('food', 4);
+          } else if (this.job === 'mine') {
+            ctx.town.addResource('stone', 3);
+            ctx.town.addResource('ore', 2);
+          } else if (this.job === 'hunt') {
+            ctx.town.addResource('food', 6);
+            if (this.targetObj && this.targetObj.respawn) this.targetObj.respawn();
+          } else if (this.job === 'trade') {
+            ctx.town.addResource('goods', 1.5);
+          } else if (this.job === 'civic') {
+            ctx.town.addResource('goods', 0.6);
+            ctx.town.addResource('money', 0.8);
+          }
+          this.pickTarget();
+        }
+      } else {
+        const step = Math.min(d, this.speed * dt);
+        const nx = this.x + (dx / d) * step;
+        const nz = this.z + (dz / d) * step;
+        if (ctx.insideIsland(nx, nz) && ctx.heightAt(nx, nz) > ctx.WATER_LEVEL + 0.05) {
+          this.x = nx; this.z = nz;
+        } else {
+          this.pickTarget();
+        }
+        this.y = ctx.heightAt(this.x, this.z);
+        this.mesh.position.set(this.x, this.y, this.z);
+        this.mesh.rotation.y = Math.atan2(dx, dz);
+        this.phase += dt * this.speed * 2.4;
+        const s = Math.sin(this.phase) * 0.55;
+        if (ud.leftLeg) ud.leftLeg.rotation.x = s;
+        if (ud.rightLeg) ud.rightLeg.rotation.x = -s;
+        if (ud.leftArm) ud.leftArm.rotation.x = -s * 0.7;
+        if (ud.rightArm) ud.rightArm.rotation.x = s * 0.7;
+      }
+    }
+  }
+
+  class Animal {
+    constructor(type) {
+      this.type = type;
+      const s = randomLandSpot(0.35);
+      this.x = s.x; this.z = s.z; this.y = ctx.heightAt(this.x, this.z);
+      this.angle = Math.random() * Math.PI * 2;
+      this.speed = type === 'rabbit' ? 3.2 : type === 'deer' ? 2.6 : 1.9;
+      this.turnTimer = 1 + Math.random() * 3;
+      this.phase = Math.random() * Math.PI * 2;
+      this.mesh = models.buildAnimal(type);
+      this.mesh.position.set(this.x, this.y, this.z);
+      agentGroup.add(this.mesh);
+    }
+    respawn() {
+      const s = randomLandSpot(0.4);
+      this.x = s.x; this.z = s.z; this.y = ctx.heightAt(this.x, this.z);
+      this.mesh.position.set(this.x, this.y, this.z);
+    }
+    update(dt) {
+      this.turnTimer -= dt;
+      if (this.turnTimer <= 0) {
+        this.angle += (Math.random() - 0.5) * 2.1;
+        this.turnTimer = 1.5 + Math.random() * 3.5;
+      }
+      const nx = this.x + Math.sin(this.angle) * this.speed * dt;
+      const nz = this.z + Math.cos(this.angle) * this.speed * dt;
+      if (ctx.insideIsland(nx, nz) && ctx.heightAt(nx, nz) > ctx.WATER_LEVEL + 0.15) {
+        this.x = nx; this.z = nz;
+      } else {
+        this.angle += Math.PI * 0.75;
+      }
+      this.y = ctx.heightAt(this.x, this.z);
+      const hop = this.type === 'rabbit' ? Math.abs(Math.sin(this.phase * 1.6)) * 0.22 : 0;
+      this.mesh.position.set(this.x, this.y + hop, this.z);
+      this.mesh.rotation.y = this.angle;
+      this.phase += dt * this.speed * 3.0;
+      const legs = this.mesh.userData && this.mesh.userData.legs;
+      if (legs && legs.length >= 4) {
+        const s = Math.sin(this.phase) * 0.45;
+        legs[0].rotation.x = s; legs[1].rotation.x = -s;
+        legs[2].rotation.x = -s; legs[3].rotation.x = s;
+      }
+    }
+  }
+
+  class GroundVehicle {
+    constructor(type, era) {
+      this.type = type;
+      this.era = era;
+      const tiles = ctx.town.getRoadTiles();
+      const start = tiles.length ? tiles[Math.floor(Math.random() * tiles.length)] : randomLandSpot();
+      this.x = start.x; this.z = start.z;
+      this.tx = this.x; this.tz = this.z;
+      this.speed = type === 'hovercraft' ? 11.5 : type === 'car' ? 8.2 : type === 'truck' ? 6.5 : 3.6;
+      this.mesh = models.buildVehicle(type, era);
+      this.y = ctx.heightAt(this.x, this.z);
+      this.mesh.position.set(this.x, this.y + (type === 'hovercraft' ? 0.65 : 0.08), this.z);
+      agentGroup.add(this.mesh);
+      this.pickRoadTile();
+    }
+    pickRoadTile() {
+      const tiles = ctx.town.getRoadTiles();
+      if (tiles.length) {
+        const t = tiles[Math.floor(Math.random() * tiles.length)];
+        this.tx = t.x; this.tz = t.z;
+      } else {
+        const s = randomLandSpot();
+        this.tx = s.x; this.tz = s.z;
+      }
+    }
+    update(dt) {
+      const dx = this.tx - this.x, dz = this.tz - this.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 1.2) { this.pickRoadTile(); return; }
+      const step = Math.min(d, this.speed * dt);
+      this.x += (dx / d) * step;
+      this.z += (dz / d) * step;
+      this.y = ctx.heightAt(this.x, this.z);
+      const hoverY = this.type === 'hovercraft' ? 0.65 + Math.sin(performance.now() * 0.006) * 0.15 : 0.08;
+      this.mesh.position.set(this.x, Math.max(ctx.WATER_LEVEL + 0.15, this.y) + hoverY, this.z);
+      this.mesh.rotation.y = Math.atan2(dx, dz);
+    }
+  }
+
+  class TradeShip {
+    constructor(era, idx) {
+      this.era = era;
+      this.angle = (idx / 3) * Math.PI * 2 + 0.4;
+      this.radius = ctx.ISLAND_R - 2.5 + idx * 1.4;
+      this.dir = idx % 2 === 0 ? 1 : -1;
+      this.speed = (era >= 2 ? 0.16 : 0.11) * this.dir;
+      this.tradeCooldown = 6 + idx * 5;
+      this.mesh = models.buildVehicle('tradeShip', era);
+      this.mesh.scale.setScalar(1.35);
+      agentGroup.add(this.mesh);
+      this.updatePos(0);
+    }
+    updatePos(t) {
+      const x = Math.cos(this.angle) * this.radius;
+      const z = Math.sin(this.angle) * this.radius;
+      const bob = Math.sin(t * 2.1 + this.angle * 3) * 0.12;
+      this.mesh.position.set(x, ctx.WATER_LEVEL + 0.12 + bob, z);
+      const tx = -Math.sin(this.angle) * this.dir;
+      const tz = Math.cos(this.angle) * this.dir;
+      this.mesh.rotation.y = Math.atan2(tx, tz) + Math.PI / 2;
+    }
+    update(dt, elapsed) {
+      this.angle += this.speed * dt;
+      this.updatePos(elapsed);
+      this.tradeCooldown -= dt;
+      if (this.tradeCooldown <= 0) {
+        this.tradeCooldown = 16;
+        ctx.town.runDistantTrade(ctx.getEra());
+      }
+    }
+  }
+
+  function clearGroup() {
+    while (agentGroup.children.length) agentGroup.remove(agentGroup.children[0]);
+    villagers.length = 0; animals.length = 0; groundVehicles.length = 0; tradeShips.length = 0;
+  }
+
+  function rebuildForEra(era) {
+    clearGroup();
+    const vCount = Math.min(28, 12 + era * 4 + Math.floor(ctx.getHouses().length * 0.5));
+    for (let i = 0; i < vCount; i++) {
+      const isAndroid = era >= 3 && (i % 5 < 2);
+      villagers.push(new Villager(JOBS[i % JOBS.length], era, isAndroid));
+    }
+    const aTypes = ['deer', 'boar', 'rabbit'];
+    for (let i = 0; i < 16; i++) animals.push(new Animal(aTypes[i % aTypes.length]));
+
+    const vTypes = era === 0 ? ['cart'] : era === 1 ? ['cart', 'cart'] : era === 2 ? ['car', 'truck', 'car'] : ['hovercraft', 'car', 'truck'];
+    const gCount = 4 + era * 3;
+    for (let i = 0; i < gCount; i++) groundVehicles.push(new GroundVehicle(vTypes[i % vTypes.length], era));
+
+    const sCount = era >= 1 ? 3 : 2;
+    for (let i = 0; i < sCount; i++) tradeShips.push(new TradeShip(era, i));
+  }
+
+  let elapsedAcc = 0;
+  function update(dt) {
+    elapsedAcc += dt;
+    for (const v of villagers) v.update(dt);
+    for (const a of animals) a.update(dt);
+    for (const gv of groundVehicles) gv.update(dt);
+    for (const ts of tradeShips) ts.update(dt, elapsedAcc);
+  }
+
+  function getCounts() {
+    const androids = villagers.filter(v => v.isAndroid).length;
+    return {
+      villagers: villagers.length - androids,
+      androids,
+      animals: animals.length,
+      vehicles: groundVehicles.length,
+      ships: tradeShips.length,
+    };
+  }
+
+  return {
+    init: (era = 0) => rebuildForEra(era),
+    rebuildForEra,
+    update,
+    reset: clearGroup,
+    getCounts,
+    getEntities: () => [...villagers, ...animals, ...groundVehicles, ...tradeShips],
+  };
+}
+function initV3() {
+  const models = createV3Models(THREE);
+  let lastEra = -1;
+  let started = false;
+
+  function getHousesWrapped() {
+    return housesData.map(h => ({ x: h.x, z: h.z, position: { x: h.x, z: h.z } }));
+  }
+  function getTreesWrapped() {
+    return treesData.map(t => ({ x: t.x, z: t.z, position: { x: t.x, z: t.z }, raw: t }));
+  }
+  function spawnTreeAt(x, z) {
+    if (treesData.length >= MAX_TREES) return false;
+    if (!insideIsland(x, z)) return false;
+    const h = heightAt(x, z);
+    if (h <= WATER_LEVEL + 0.12) return false;
+    treesData.push({ type: Math.random() < 0.45 ? 'pine' : 'leaf', x, z, y: h - 0.05, rot: Math.random() * 6.28, scale: 0.72 + Math.random() * 0.48, tint: leafTints[Math.floor(Math.random() * leafTints.length)].clone(), grow: 1, slot: 0 });
+    rebuildTrees();
+    return true;
+  }
+  function removeTreeNear(pos) {
+    let bestI = -1, bestD = 9;
+    for (let i = 0; i < treesData.length; i++) {
+      const d = Math.hypot(treesData[i].x - pos.x, treesData[i].z - pos.z);
+      if (d < bestD) { bestD = d; bestI = i; }
+    }
+    if (bestI >= 0) {
+      treesData.splice(bestI, 1);
+      rebuildTrees();
+      return true;
+    }
+    return false;
+  }
+  function getMountainSpots() {
+    const spots = [];
+    for (let iz = 6; iz < GRID - 6; iz += 6) {
+      for (let ix = 6; ix < GRID - 6; ix += 6) {
+        const x = vx(ix), z = vz(iz);
+        if (!insideIsland(x, z)) continue;
+        const h = heightAt(x, z);
+        if (h >= 2.6) spots.push({ x, z, y: h });
+      }
+    }
+    return spots;
+  }
+  function getCoastSpots() {
+    const spots = [];
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 10) {
+      for (let r = ISLAND_R - 2; r > 12; r -= 2.5) {
+        const x = Math.cos(a) * r, z = Math.sin(a) * r;
+        const h = heightAt(x, z);
+        if (h > WATER_LEVEL + 0.15 && h < 1.8) { spots.push({ x, z }); break; }
+      }
+    }
+    return spots;
+  }
+
+  const town = createV3EconomyTown(THREE, {
+    scene,
+    models,
+    heightAt: heightAt,
+    insideIsland,
+    WATER_LEVEL,
+    getHouses: getHousesWrapped,
+    getTrees: getTreesWrapped,
+    spawnTree: spawnTreeAt,
+    getMountainSpots,
+    getCoastSpots,
+  });
+
+  const agents = createV3VehiclesAgents(THREE, {
+    scene,
+    models,
+    town,
+    heightAt: heightAt,
+    insideIsland,
+    WATER_LEVEL,
+    ISLAND_R,
+    getHouses: getHousesWrapped,
+    getTrees: getTreesWrapped,
+    removeTree: removeTreeNear,
+    getFarms: () => town.getCivics().filter(c => c.type === 'farm').concat(flowersData.slice(0, 12).map(f => ({ x: f.x, z: f.z }))),
+    getDocks: () => town.getCivics().filter(c => c.type === 'port').concat(getCoastSpots().slice(0, 4)),
+    getMountainSpots,
+    getEra: () => (v2 ? v2.getState().era : 0),
+  });
+
+  function syncEra(force = false) {
+    const s = v2.getState();
+    if (!started && housesData.length > 0) {
+      started = true;
+      lastEra = s.era;
+      town.rebuildForEra(s.era);
+      agents.rebuildForEra(s.era);
+      return;
+    }
+    if (started && (force || s.era !== lastEra)) {
+      lastEra = s.era;
+      town.rebuildForEra(s.era);
+      agents.rebuildForEra(s.era);
+    }
+  }
+
+  function tick(dt) {
+    const s = v2.getState();
+    if (s.speed === 0 || s.viewingPast) return;
+    syncEra(false);
+    if (!started) return;
+    const simDt = Math.min(dt, 0.1) * s.speed;
+    const counts = agents.getCounts();
+    town.tick(simDt, s.era, counts.villagers + counts.androids);
+    agents.update(simDt);
+  }
+
+  function reset() {
+    started = false;
+    lastEra = -1;
+    town.reset();
+    agents.reset();
+  }
+
+  function onStarterIsland() {
+    reset();
+    started = true;
+    lastEra = 0;
+    town.rebuildForEra(0);
+    agents.rebuildForEra(0);
+  }
+
+  function getState() {
+    const snap = town.getSnapshot();
+    const counts = agents.getCounts();
+    return {
+      era: v2.getState().era,
+      eraName: v2.getState().eraName,
+      year: v2.getState().year,
+      economy: {
+        wood: Math.floor(snap.wood),
+        food: Math.floor(snap.food),
+        stone: Math.floor(snap.stone),
+        ore: Math.floor(snap.ore),
+        goods: Math.floor(snap.goods),
+        money: Math.floor(snap.money),
+        tradeCount: snap.tradeCount,
+        lastTrade: snap.lastTrade,
+      },
+      civicCount: snap.civicCount,
+      civics: town.getCivics().map(c => ({ type: c.type, x: Math.round(c.x), z: Math.round(c.z), era: c.era })),
+      roadCount: snap.roadCount,
+      treeCount: treesData.length,
+      houseCount: housesData.length,
+      counts,
+    };
+  }
+
+  return {
+    tick, reset, onStarterIsland, syncEra, getState,
+    triggerTrade: () => {
+      const res = town.runDistantTrade(v2.getState().era);
+      toast('⛵ Distant-Land Trade', res.summary || 'Ships dispatched');
+      return res;
+    },
+    stepSim: (seconds) => {
+      syncEra(false);
+      const steps = Math.max(1, Math.ceil(seconds / 0.25));
+      const dt = seconds / steps;
+      for (let i = 0; i < steps; i++) {
+        const s = v2.getState();
+        const counts = agents.getCounts();
+        town.tick(dt, s.era, counts.villagers + counts.androids);
+        agents.update(dt);
+      }
+      return getState();
+    },
+  };
+}
+
+const v3 = initV3();
+const stOreEl = document.getElementById('stOre');
+const stGoodsEl = document.getElementById('stGoods');
+const stMoneyEl = document.getElementById('stMoney');
+const stCivicsEl = document.getElementById('stCivics');
+const stRoadsEl = document.getElementById('stRoads');
+const stTreesEl = document.getElementById('stTrees');
+const stTradeStatusEl = document.getElementById('stTradeStatus');
+const tradeBtn = document.getElementById('tradeBtn');
+if (tradeBtn) tradeBtn.addEventListener('click', () => { v3.triggerTrade(); updateV3Hud(); });
+
+function updateV3Hud() {
+  if (!v3) return;
+  const s3 = v3.getState();
+  const e = s3.economy;
+  const totalPop = s3.counts.villagers + s3.counts.androids;
+  if (stPopEl) stPopEl.textContent = s3.counts.androids > 0 ? totalPop + ' (' + s3.counts.androids + '🤖)' : String(totalPop);
+  if (stWoodEl) stWoodEl.textContent = String(e.wood);
+  if (stFoodEl) stFoodEl.textContent = String(e.food);
+  if (stStoneEl) stStoneEl.textContent = String(e.stone);
+  if (stOreEl) stOreEl.textContent = String(e.ore);
+  if (stGoodsEl) stGoodsEl.textContent = String(e.goods);
+  if (stMoneyEl) stMoneyEl.textContent = String(e.money);
+  if (stCivicsEl) stCivicsEl.textContent = String(s3.civicCount);
+  if (stRoadsEl) stRoadsEl.textContent = String(s3.roadCount);
+  if (stTreesEl) stTreesEl.textContent = String(s3.treeCount);
+  if (stTradeStatusEl) stTradeStatusEl.textContent = '⛵ ' + (e.lastTrade && e.lastTrade !== 'None' ? e.lastTrade : ('Trades: ' + e.tradeCount));
+}
 window.WorldPainter = {
   state,
   paintAt: (brush, x, z, r) => { const c = paintAt(brush, x, z, r ?? state.brushSize); updateProgress(true); return c; },
@@ -2606,7 +3696,11 @@ window.WorldPainter = {
   v2,
   getV2State: () => v2.getState(),
   getV2History: () => v2.getHistory(),
-  setEra: (e) => v2.setEra(e),
+  setEra: (e) => { v2.setEra(e); if (typeof v3 !== 'undefined') { v3.syncEra(true); updateV3Hud(); } },
+  getV3State: () => v3.getState(),
+  triggerTrade: () => { const r = v3.triggerTrade(); updateV3Hud(); return r; },
+  stepSim: (sec) => { const r = v3.stepSim(sec); updateV3Hud(); return r; },
+  setCamera: (x, y, z, tx = 0, ty = 0, tz = 0) => { camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); },
   setSpeed: (s) => v2.setSpeed(s),
   advanceYears: (n) => v2.advanceYears(n),
   scrubTo: (i) => v2.scrubTo(i),
@@ -2651,7 +3745,7 @@ function animate() {
     if (d.obj && d.obj.visible) { const v = d.obj.userData.chimney.clone().applyEuler(d.obj.rotation).add(d.obj.position); burst('clouds', v.x, v.y, v.z, 1); }
   }
 
-  v2.tick(dt, elapsed);
+  v2.tick(dt, elapsed); if (typeof v3 !== 'undefined') { v3.tick(dt); if (Math.floor(elapsed * 4) !== Math.floor((elapsed - dt) * 4)) updateV3Hud(); }
   updateParticles(dt);
   updateTime(dt);
   progressTimer += dt;
@@ -2666,7 +3760,7 @@ setTime('morning');
 renderMilestones();
 updateProgress(false);
 animate();
-setTimeout(() => toast('🎨 Welcome to World Painter 3D v2.0', 'Paint a village to watch civilization evolve'), 700);
+setTimeout(() => toast('🎨 Welcome to World Painter 3D v3.0', 'Doubled island · Living economy, wildlife & distant trade'), 700);
 </script>
 </body>
 </html>

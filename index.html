@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>World Painter 3D v3.0</title>
+<title>World Painter 3D v4.0</title>
 <link rel="icon" href="data:," />
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
@@ -151,15 +151,126 @@
     .trade-status { display: none; }
   }
 
+
+  /* === World Painter 3D v4.0 Responsive & Innovation HUD === */
+  .v4-links { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; vertical-align: middle; }
+  .innov-strip { display: flex; align-items: center; gap: 4px; padding-top: 4px; border-top: 1px solid rgba(20,30,60,0.08); overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; max-width: 100%; }
+  .innov-strip::-webkit-scrollbar { display: none; }
+  .innov-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; flex-shrink: 0; background: rgba(29,42,68,0.08); color: rgba(29,42,68,0.65); border: 1px solid rgba(29,42,68,0.08); }
+  .innov-pill.unlocked { background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(56,189,248,0.22)); color: #0f5132; border-color: rgba(16,185,129,0.45); }
+  .innov-pill.next { background: rgba(251,191,36,0.25); color: #92400e; border-color: rgba(245,158,11,0.5); }
+
+  .stall-banner { display: none; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 10px; background: linear-gradient(135deg, #dc2626, #ea580c); color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 3px 10px rgba(220,38,38,0.35); line-height: 1.25; }
+  .stall-banner.visible { display: flex; }
+
+  .conserve-btn { border: 1px solid rgba(29,42,68,0.18); border-radius: 999px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; background: rgba(255,255,255,0.55); color: var(--ink); white-space: nowrap; transition: all 0.15s ease; }
+  .conserve-btn.active { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border-color: transparent; box-shadow: 0 2px 6px rgba(5,150,105,0.35); }
+  .power-pill { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 999px; background: rgba(251,191,36,0.22); color: #92400e; font-weight: 800; white-space: nowrap; }
+  .power-pill.clean { background: rgba(16,185,129,0.22); color: #065f46; }
+  .power-pill.deficit { background: rgba(220,38,38,0.18); color: #991b1b; }
+
+  /* Non-blocking top-right toast stack (never blocks center 3D island) */
+  #toasts { position: fixed; top: auto !important; bottom: 124px !important; right: 12px !important; left: auto !important; transform: none !important; max-width: 260px !important; align-items: flex-end !important; pointer-events: none !important; z-index: 25; }
+  #toasts .toast { max-width: 255px; font-size: 12px; padding: 7px 11px; }
+
+  /* Landscape inline status bar (hidden on desktop/portrait) */
+  #landscapeHud { display: none; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; flex: 1; justify-content: center; }
+  #landscapeHud .lh-pill { display: inline-flex; align-items: center; gap: 2px; padding: 2px 5px; border-radius: 8px; background: rgba(255,255,255,0.45); white-space: nowrap; }
+  #landscapeHud .lh-stall { display: none; padding: 2px 6px; border-radius: 8px; background: #dc2626; color: #fff; font-weight: 800; }
+  #landscapeHud .lh-stall.visible { display: inline-flex; }
+  #detailsToggleBtn { border: 1px solid rgba(29,42,68,0.18); border-radius: 10px; padding: 3px 8px; font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.72); color: var(--ink); white-space: nowrap; min-height: 26px; }
+  #detailsToggleBtn.active { background: #2563eb; color: #fff; border-color: transparent; }
+
+  /* === DEDICATED PHONE LANDSCAPE MODE (844x390 / 932x430) === */
+  @media (max-height: 520px) and (orientation: landscape) {
+    #topbar {
+      top: max(4px, env(safe-area-inset-top)) !important;
+      left: max(6px, env(safe-area-inset-left)) !important;
+      right: max(6px, env(safe-area-inset-right)) !important;
+      height: 38px !important;
+      padding: 3px 8px !important;
+      border-radius: 12px !important;
+      gap: 6px !important;
+      flex-wrap: nowrap !important;
+    }
+    .brand .logo { font-size: 18px !important; }
+    .brand h1 { font-size: 13px !important; }
+    .brand p, .life, .tl, .v4-links, #snapBtn, #msBtn { display: none !important; }
+    .top-actions { gap: 4px !important; flex-shrink: 0; }
+    .seg { padding: 2px !important; border-radius: 10px !important; }
+    .seg button { padding: 2px 6px !important; font-size: 12px !important; min-height: 24px !important; }
+    .icon-btn { width: 28px !important; height: 28px !important; font-size: 13px !important; border-radius: 9px !important; }
+    #landscapeHud { display: flex !important; }
+
+    #civHud {
+      display: none !important;
+      top: 46px !important;
+      right: max(6px, env(safe-area-inset-right)) !important;
+      left: auto !important;
+      transform: none !important;
+      width: min(450px, calc(100vw - 12px)) !important;
+      max-height: calc(100vh - 102px) !important;
+      overflow-y: auto !important;
+      z-index: 22 !important;
+      padding: 7px 10px !important;
+      border-radius: 14px !important;
+    }
+    #civHud.visible.drawer-open { display: flex !important; }
+
+    #toolbar {
+      bottom: max(4px, env(safe-area-inset-bottom)) !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      height: 44px !important;
+      padding: 3px 6px !important;
+      border-radius: 14px !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 4px !important;
+      width: min(820px, calc(100vw - 12px)) !important;
+    }
+    #brushRow { gap: 3px !important; flex-wrap: nowrap !important; flex: 1; }
+    .brush { min-height: 34px !important; height: 34px !important; padding: 2px 4px !important; border-radius: 10px !important; flex-direction: row !important; justify-content: center !important; max-width: 44px !important; }
+    .brush .bi { font-size: 17px !important; }
+    .brush .bl, .brush .lbl, .brush .name, .brush .label, .brush span:nth-child(2) { display: none !important; }
+    #controlsRow { display: inline-flex !important; align-items: center !important; gap: 4px !important; flex-wrap: nowrap !important; flex-shrink: 0; }
+    .ctl { height: 34px !important; min-height: 34px !important; padding: 0 7px !important; font-size: 13px !important; border-radius: 10px !important; }
+    .ctl .cl { display: none !important; }
+    .mode-seg button { padding: 2px 6px !important; font-size: 11px !important; min-height: 26px !important; }
+    .size-wrap { padding: 2px 6px !important; font-size: 10.5px !important; height: 34px !important; }
+    .size-wrap input[type=range] { width: 46px !important; }
+    #redoBtn, #clearBtn { display: none !important; }
+    #toasts { top: auto !important; bottom: 54px !important; right: 8px !important; max-width: 210px !important; }
+  }
+
+  /* === MOBILE PORTRAIT === */
+  @media (max-width: 600px) and (orientation: portrait) {
+    #civHud { width: calc(100vw - 16px) !important; max-width: calc(100vw - 16px) !important; padding: 5px 8px !important; gap: 4px !important; }
+    .v4-links { display: none !important; }
+    .innov-pill { font-size: 9.5px; padding: 1px 6px; }
+    #toasts { top: auto !important; bottom: 138px !important; right: 8px !important; max-width: 220px !important; }
+  }
+
 </style>
 </head>
 <body>
   <div id="topbar" class="glass">
-    <div class="brand"><span class="logo">🎨</span><div><h1>World Painter 3D<span class="v2-badge">v3.0</span><a class="v1-link" href="./v2/" title="Previous v2.0">v2.0</a></h1><p>Paint a living world into existence</p></div></div>
+    <div class="brand"><span class="logo">🎨</span><div><h1>World Painter 3D<span class="v2-badge">v4.0</span><span class="v4-links"><a class="v1-link" href="./v3/" title="v3.0">v3</a><a class="v1-link" href="./v2/" title="v2.0">v2</a><a class="v1-link" href="./v1/" title="v1.0">v1</a></span></h1><p>Paint a living world into existence</p></div></div>
     <div class="life">
       <div class="life-label"><span>🌍 World Life</span><span id="lifePct">0%</span></div>
       <div class="life-bar"><div id="lifeFill"></div></div>
       <div id="goalText">Goal: paint your first land</div>
+    </div>
+    <div id="landscapeHud" aria-label="Compact landscape status">
+      <span class="lh-pill"><span id="lhEra">🏕️</span> <b id="lhYear">Y1</b></span>
+      <span class="lh-pill">🧑<b id="lhPop">0</b></span>
+      <span class="lh-pill">🪵<b id="lhWood">0</b></span>
+      <span class="lh-pill">🌾<b id="lhFood">0</b></span>
+      <span class="lh-pill">⚡<b id="lhPower">0/0</b></span>
+      <span class="lh-pill">💰<b id="lhMoney">28</b>g</span>
+      <span class="lh-stall" id="lhStall">STALLED</span>
+      <button id="detailsToggleBtn" type="button" title="Toggle Economy & Innovations">📊 Details</button>
     </div>
     <div class="top-actions">
       <div class="seg" id="timeSeg">
@@ -200,12 +311,16 @@
         <span title="Civic Buildings">🏛️ <b id="stCivics">0</b></span>
         <span title="Road Tiles" class="hide-xs">🛣️ <b id="stRoads">0</b></span>
         <span title="Forest Trees" class="hide-xs">🌲 <b id="stTrees">0</b></span>
+        <span class="power-pill" id="stPowerPill" title="Clean Renewable Power / Energy Demand">⚡ <b id="stPower">0/2</b></span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
         <span class="trade-status" id="stTradeStatus" title="Last distant-land trade">⛵ Trade: Ready</span>
+        <button class="conserve-btn" id="conserveBtn" type="button" title="Conservation Mode (-35% fuel & food burn)">🌿 Conserve</button>
         <button class="trade-btn" id="tradeBtn" type="button" title="Run distant-land trade">⛵ Trade</button>
       </div>
     </div>
+    <div class="innov-strip" id="innovStrip" title="Piecemeal Innovations"></div>
+    <div class="stall-banner" id="stallBanner">⚠️ <span id="stallText"></span></div>
     <div class="civ-compare" id="civCompare">
       <label for="timeCompareSlider">🕰️ Compare Past:</label>
       <input type="range" id="timeCompareSlider" min="0" max="0" step="1" value="0" />
@@ -241,7 +356,7 @@
     <p><b>Desktop:</b> left-drag paints (in Paint mode), right-drag or middle-drag orbits, scroll zooms.</p>
     <p><b>Mobile:</b> one finger paints, two fingers orbit and pinch to zoom.</p>
     <p>Raise your World Life %, unlock milestones, and try Golden Sunset or Starry Night to see your village glow.</p>
-    <p><b>v3.0 Living Economy &amp; Doubled Island:</b> Twice the island area (120&times;120), dynamic forests that expand unless lumberjacks harvest wood for fuel &amp; building, mountain stone &amp; ore mining, farms + roaming wildlife hunting (deer, boar, rabbits), organic dirt paths evolving into Era 2&ndash;3 city road grids with civic buildings (schools, libraries, hospitals, factories, markets, ports, launchpads), era vehicles, and distant-land trade ships.</p>
+    <p><b>v4.0 Piecemeal Infrastructure, Renewables &amp; Landscape Mode:</b> Clean city-block roads that upgrade piecemeal as you unlock 10 innovations (pre-electric Windmills, Cobblestone, Forestry, Steam Power, Solar, Wind Turbines, Nuclear, Maglev). Over-exploiting forests causes fuel/food shortages, automatic money-for-food/fuel imports, societal stalls, and automatic sapling replanting. Fully playable in phone landscape mode.<br><br><b>v3.0 Living Economy &amp; Doubled Island:</b> Twice the island area (120&times;120), dynamic forests that expand unless lumberjacks harvest wood for fuel &amp; building, mountain stone &amp; ore mining, farms + roaming wildlife hunting (deer, boar, rabbits), organic dirt paths evolving into Era 2&ndash;3 city road grids with civic buildings (schools, libraries, hospitals, factories, markets, ports, launchpads), era vehicles, and distant-land trade ships.</p>
   </div>
 
 <script type="module">
@@ -1069,7 +1184,7 @@ function toast(msg, sub) {
   const el = document.createElement('div');
   el.className = 'toast glass';
   el.innerHTML = msg + (sub ? '<span class="sub">' + sub + '</span>' : '');
-  toastsEl.appendChild(el);
+  while (toastsEl.children.length >= 2) toastsEl.removeChild(toastsEl.firstChild); toastsEl.appendChild(el);
   while (toastsEl.children.length > 3) toastsEl.removeChild(toastsEl.firstChild);
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 420); }, 3200);
 }
@@ -3376,13 +3491,31 @@ function createV3VehiclesAgents(THREE, ctx) {
     }
     pickRoadTile() {
       const tiles = ctx.town.getRoadTiles();
-      if (tiles.length) {
-        const t = tiles[Math.floor(Math.random() * tiles.length)];
-        this.tx = t.x; this.tz = t.z;
-      } else {
+      if (!tiles.length) {
         const s = randomLandSpot();
         this.tx = s.x; this.tz = s.z;
+        return;
       }
+      if (!this.curTile) {
+        this.curTile = tiles[Math.floor(Math.random() * tiles.length)];
+        this.x = this.curTile.x; this.z = this.curTile.z;
+      }
+      const keyOf = t => t.gx + ',' + t.gz;
+      const curKey = keyOf(this.curTile);
+      const map = new Map(tiles.map(t => [keyOf(t), t]));
+      const liveTile = map.get(curKey) || tiles[Math.floor(Math.random() * tiles.length)];
+      const nbs = (liveTile.neighbors || []).map(n => map.get(keyOf(n))).filter(Boolean);
+      let next = null;
+      if (nbs.length) {
+        const forward = nbs.filter(n => keyOf(n) !== this.prevKey);
+        const pool = forward.length ? forward : nbs;
+        next = pool[Math.floor(Math.random() * pool.length)];
+      } else {
+        next = tiles[Math.floor(Math.random() * tiles.length)];
+      }
+      this.prevKey = curKey;
+      this.curTile = next;
+      this.tx = next.x; this.tz = next.z;
     }
     update(dt) {
       const dx = this.tx - this.x, dz = this.tz - this.z;
@@ -3483,8 +3616,933 @@ function createV3VehiclesAgents(THREE, ctx) {
     getEntities: () => [...villagers, ...animals, ...groundVehicles, ...tradeShips],
   };
 }
+
+// === v4.0 Local-AI 3D Models (generated on AI MacBook Air via qwen3-coder:30b, seam-polished) ===
+function createV4Models(THREE, v3BaseModels) {
+  const M = (color, opts) => new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.72, color, ...opts });
+  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const C = (rt, rb, h, seg = 12) => new THREE.CylinderGeometry(rt, rb, h, seg);
+  const S = (r, w = 10, h = 8) => new THREE.SphereGeometry(r, w, h);
+  const Cone = (r, h, seg = 10) => new THREE.ConeGeometry(r, h, seg);
+  const A = (parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    m.position.set(x, y, z);
+    if (rx) m.rotation.x = rx;
+    if (ry) m.rotation.y = ry;
+    if (rz) m.rotation.z = rz;
+    parent.add(m);
+    return m;
+  };
+
+  // Connectivity-aware hub+arms road tile: N=1 (-z), E=2 (+x), S=4 (+z), W=8 (-x)
+  // Narrower than tileSize so green yards & city blocks breathe; NEVER draws a yellow '+' on every tile!
+  function buildRoadTile(tier = 0, mask = 0, tileSize = 3.2) {
+    const g = new THREE.Group();
+    const half = tileSize * 0.5;
+    const hasN = (mask & 1) !== 0;
+    const hasE = (mask & 2) !== 0;
+    const hasS = (mask & 4) !== 0;
+    const hasW = (mask & 8) !== 0;
+    const bits = (hasN ? 1 : 0) + (hasE ? 1 : 0) + (hasS ? 1 : 0) + (hasW ? 1 : 0);
+
+    const roadW = tier === 0 ? tileSize * 0.36
+      : tier === 1 ? tileSize * 0.48
+      : tier === 2 ? tileSize * 0.54
+      : tileSize * 0.52;
+    const sideW = tier === 1 ? roadW + 0.22
+      : tier === 2 ? roadW + 0.36
+      : tier === 3 ? roadW + 0.26
+      : roadW;
+    const armLen = half;
+    const armOff = half * 0.5;
+
+    const roadMat = tier === 0 ? M('#a9875c', { roughness: 0.92 })
+      : tier === 1 ? M('#8a8f96', { roughness: 0.85 })
+      : tier === 2 ? M('#374151', { roughness: 0.82 })
+      : M('#1e293b', { roughness: 0.45, metalness: 0.35 });
+
+    const curbMat = tier === 1 ? M('#c2bcb0', { roughness: 0.88 })
+      : tier === 2 ? M('#d1d5db', { roughness: 0.78 })
+      : tier === 3 ? M('#94a3b8', { roughness: 0.4, metalness: 0.4 })
+      : null;
+
+    // Optional sidewalk / stone curb base under hub & connected arms
+    if (curbMat) {
+      A(g, B(sideW, 0.045, sideW), curbMat, 0, 0.022, 0);
+      if (hasN) A(g, B(sideW, 0.045, armLen), curbMat, 0, 0.022, -armOff);
+      if (hasS) A(g, B(sideW, 0.045, armLen), curbMat, 0, 0.022, armOff);
+      if (hasE) A(g, B(armLen, 0.045, sideW), curbMat, armOff, 0.022, 0);
+      if (hasW) A(g, B(armLen, 0.045, sideW), curbMat, -armOff, 0.022, 0);
+    }
+
+    // Core road hub + connected arms only
+    const rh = tier === 0 ? 0.035 : 0.06;
+    const ry = rh * 0.5;
+    A(g, B(roadW, rh, roadW), roadMat, 0, ry, 0);
+    if (hasN) A(g, B(roadW, rh, armLen), roadMat, 0, ry, -armOff);
+    if (hasS) A(g, B(roadW, rh, armLen), roadMat, 0, ry, armOff);
+    if (hasE) A(g, B(armLen, rh, roadW), roadMat, armOff, ry, 0);
+    if (hasW) A(g, B(armLen, rh, roadW), roadMat, -armOff, ry, 0);
+
+    // Tier-specific clean markings
+    if (tier === 1) {
+      // Cobblestone pavers accent
+      const paverMat = M('#9ca3af', { roughness: 0.9 });
+      A(g, B(roadW * 0.55, 0.015, roadW * 0.55), paverMat, 0, rh + 0.005, 0);
+    } else if (tier === 2) {
+      // Clean asphalt avenue markings: NEVER a yellow '+' on every tile!
+      const yellowMat = M('#facc15', { roughness: 0.5 });
+      const whiteMat = M('#f8fafc', { roughness: 0.5 });
+      if (mask === 5) {
+        // Straight N-S: two clean dashed centerlines
+        A(g, B(0.08, 0.015, 0.65), yellowMat, 0, rh + 0.008, -0.68);
+        A(g, B(0.08, 0.015, 0.65), yellowMat, 0, rh + 0.008, 0.68);
+      } else if (mask === 10) {
+        // Straight E-W: two clean dashed centerlines
+        A(g, B(0.65, 0.015, 0.08), yellowMat, -0.68, rh + 0.008, 0);
+        A(g, B(0.65, 0.015, 0.08), yellowMat, 0.68, rh + 0.008, 0);
+      } else if (bits === 1) {
+        // Dead-end single dash along connected arm
+        if (hasN) A(g, B(0.08, 0.015, 0.65), yellowMat, 0, rh + 0.008, -0.65);
+        if (hasS) A(g, B(0.08, 0.015, 0.65), yellowMat, 0, rh + 0.008, 0.65);
+        if (hasE) A(g, B(0.65, 0.015, 0.08), yellowMat, 0.65, rh + 0.008, 0);
+        if (hasW) A(g, B(0.65, 0.015, 0.08), yellowMat, -0.65, rh + 0.008, 0);
+      } else if (bits >= 3) {
+        // T-junction or 4-way intersection: crisp white crosswalk stripes on connected arm entries (no yellow '+')
+        const cwOff = roadW * 0.56;
+        for (let s = -1; s <= 1; s++) {
+          if (hasN) A(g, B(0.14, 0.015, 0.34), whiteMat, s * 0.36, rh + 0.008, -cwOff);
+          if (hasS) A(g, B(0.14, 0.015, 0.34), whiteMat, s * 0.36, rh + 0.008, cwOff);
+          if (hasE) A(g, B(0.34, 0.015, 0.14), whiteMat, cwOff, rh + 0.008, s * 0.36);
+          if (hasW) A(g, B(0.34, 0.015, 0.14), whiteMat, -cwOff, rh + 0.008, s * 0.36);
+        }
+      }
+    } else if (tier === 3) {
+      // Sleek Maglev corridor: glowing cyan guide rails ONLY along connected arms
+      const railMat = M('#00e5ff', { emissive: '#00e5ff', emissiveIntensity: 0.75, roughness: 0.25 });
+      const railOff = roadW * 0.42;
+      if (hasN) {
+        A(g, B(0.06, 0.05, armLen), railMat, -railOff, rh + 0.02, -armOff);
+        A(g, B(0.06, 0.05, armLen), railMat, railOff, rh + 0.02, -armOff);
+      }
+      if (hasS) {
+        A(g, B(0.06, 0.05, armLen), railMat, -railOff, rh + 0.02, armOff);
+        A(g, B(0.06, 0.05, armLen), railMat, railOff, rh + 0.02, armOff);
+      }
+      if (hasE) {
+        A(g, B(armLen, 0.05, 0.06), railMat, armOff, rh + 0.02, -railOff);
+        A(g, B(armLen, 0.05, 0.06), railMat, armOff, rh + 0.02, railOff);
+      }
+      if (hasW) {
+        A(g, B(armLen, 0.05, 0.06), railMat, -armOff, rh + 0.02, -railOff);
+        A(g, B(armLen, 0.05, 0.06), railMat, -armOff, rh + 0.02, railOff);
+      }
+      A(g, B(0.24, 0.02, 0.24), railMat, 0, rh + 0.012, 0);
+    }
+    return g;
+  }
+
+  // Pre-electric grain windmill (stone base + tapered timber tower + pitched cap + spinning 4-blade cloth sails)
+  function buildWindmill() {
+    const g = new THREE.Group();
+    A(g, C(1.05, 1.35, 0.85, 8), M('#b8aa96'), 0, 0.42, 0);
+    A(g, C(0.75, 1.05, 2.5, 8), M('#f5efe0'), 0, 2.05, 0);
+    A(g, Cone(1.05, 1.15, 8), M('#9c5636'), 0, 3.85, 0);
+    A(g, B(0.45, 0.8, 0.12), M('#6b4423'), 0, 0.45, 1.24);
+    const rotor = new THREE.Group();
+    rotor.position.set(0, 3.15, 0.88);
+    A(rotor, C(0.16, 0.16, 0.36, 8), M('#5c3d24'), 0, 0, 0, Math.PI / 2, 0, 0);
+    const sparMat = M('#7c4d2b');
+    const sailMat = M('#fef3c7', { roughness: 0.85 });
+    for (let i = 0; i < 4; i++) {
+      const arm = new THREE.Group();
+      arm.rotation.z = (i * Math.PI) / 2;
+      A(arm, B(0.1, 1.85, 0.07), sparMat, 0, 0.95, 0.08);
+      A(arm, B(0.48, 1.35, 0.04), sailMat, 0.26, 1.12, 0.1);
+      rotor.add(arm);
+    }
+    g.add(rotor);
+    g.userData.rotor = rotor;
+    return g;
+  }
+
+  // Modern Solar Array cluster (2x3 tilted dark-blue PV panels on steel frames + inverter cabinet)
+  function buildSolarArray() {
+    const g = new THREE.Group();
+    A(g, B(3.8, 0.1, 3.0), M('#cbd5e1', { roughness: 0.85 }), 0, 0.05, 0);
+    const frameMat = M('#94a3b8', { metalness: 0.45, roughness: 0.4 });
+    const cellMat = M('#1d4ed8', { emissive: '#1e3a8a', emissiveIntensity: 0.25, metalness: 0.3, roughness: 0.25 });
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 3; c++) {
+        const px = -1.15 + c * 1.15;
+        const pz = -0.7 + r * 1.35;
+        A(g, B(0.1, 0.72, 0.1), frameMat, px, 0.38, pz);
+        A(g, B(0.96, 0.07, 0.72), frameMat, px, 0.76, pz, -0.38, 0, 0);
+        A(g, B(0.88, 0.04, 0.64), cellMat, px, 0.8, pz - 0.01, -0.38, 0, 0);
+      }
+    }
+    A(g, B(0.52, 0.65, 0.4), M('#f8fafc'), 1.55, 0.38, 0.95);
+    A(g, B(0.12, 0.12, 0.06), M('#10b981', { emissive: '#10b981', emissiveIntensity: 0.7 }), 1.55, 0.55, 1.16);
+    return g;
+  }
+
+  // Tall sleek modern Wind Turbine (tapered white tower + nacelle + spinning 3-blade rotor)
+  function buildWindTurbine() {
+    const g = new THREE.Group();
+    A(g, C(0.45, 0.6, 0.35, 10), M('#94a3b8'), 0, 0.17, 0);
+    A(g, C(0.14, 0.28, 5.8, 10), M('#f8fafc', { roughness: 0.35 }), 0, 3.1, 0);
+    A(g, B(0.46, 0.42, 0.95), M('#ffffff', { roughness: 0.3 }), 0, 6.0, -0.05);
+    const rotor = new THREE.Group();
+    rotor.position.set(0, 6.0, 0.48);
+    A(rotor, Cone(0.2, 0.42, 10), M('#e2e8f0'), 0, 0, 0.14, Math.PI / 2, 0, 0);
+    const bladeMat = M('#f8fafc', { roughness: 0.3 });
+    for (let i = 0; i < 3; i++) {
+      const b = new THREE.Group();
+      b.rotation.z = (i * Math.PI * 2) / 3;
+      A(b, B(0.14, 2.25, 0.05), bladeMat, 0, 1.15, 0);
+      rotor.add(b);
+    }
+    g.add(rotor);
+    g.userData.rotor = rotor;
+    return g;
+  }
+
+  // Iconic Nuclear Power Plant (twin hyperbolic cooling towers + steam plumes + white containment dome + turbine hall)
+  function buildNuclearPlant() {
+    const g = new THREE.Group();
+    A(g, B(5.6, 0.22, 4.6), M('#cbd5e1', { roughness: 0.85 }), 0, 0.11, 0);
+    const steamGroup = new THREE.Group();
+    const towerMat = M('#d1d5db', { roughness: 0.78 });
+    const rimMat = M('#94a3b8', { roughness: 0.75 });
+    const steamMat = new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.62, roughness: 0.9 });
+    for (let i = 0; i < 2; i++) {
+      const tx = -1.45 + i * 2.1;
+      const tz = -0.85;
+      A(g, C(0.68, 1.05, 1.65, 14), towerMat, tx, 1.0, tz);
+      A(g, C(0.82, 0.68, 1.35, 14), towerMat, tx, 2.45, tz);
+      A(g, C(0.86, 0.84, 0.16, 14), rimMat, tx, 3.16, tz);
+      for (let j = 0; j < 3; j++) {
+        const puff = A(steamGroup, S(0.32 + j * 0.12, 8, 6), steamMat, tx + (j - 1) * 0.15, 3.55 + j * 0.42, tz);
+        puff.castShadow = false;
+      }
+    }
+    g.add(steamGroup);
+    g.userData.steam = steamGroup;
+    // White containment dome
+    A(g, C(1.05, 1.05, 1.15, 14), M('#e2e8f0'), 1.55, 0.75, 0.65);
+    A(g, S(1.05, 14, 10), M('#f8fafc', { roughness: 0.45 }), 1.55, 1.32, 0.65);
+    // Turbine hall + green baseload beacon
+    A(g, B(2.4, 1.05, 1.45), M('#64748b'), -0.85, 0.72, 1.1);
+    A(g, B(0.32, 0.24, 0.32), M('#10b981', { emissive: '#10b981', emissiveIntensity: 0.85 }), -0.85, 1.36, 1.1);
+    return g;
+  }
+
+  // Newly planted visible tree sapling (wooden stake + bright fresh-green crown)
+  function buildSapling() {
+    const g = new THREE.Group();
+    A(g, C(0.06, 0.08, 0.55, 6), M('#8b5a2b'), 0, 0.28, 0);
+    A(g, B(0.05, 0.5, 0.05), M('#a16207'), 0.14, 0.25, 0);
+    A(g, Cone(0.36, 0.72, 6), M('#4ade80', { roughness: 0.65 }), 0, 0.76, 0);
+    A(g, S(0.24, 6, 5), M('#22c55e', { roughness: 0.65 }), 0, 0.62, 0);
+    return g;
+  }
+
+  function buildCivicBuilding(type, era = 1) {
+    if (type === 'windmill') return buildWindmill();
+    if (type === 'solar' || type === 'solar_array') return buildSolarArray();
+    if (type === 'wind_turbine') return buildWindTurbine();
+    if (type === 'nuclear' || type === 'nuclear_plant') return buildNuclearPlant();
+    if (v3BaseModels && v3BaseModels.buildCivicBuilding) {
+      return v3BaseModels.buildCivicBuilding(type, era);
+    }
+    const g = new THREE.Group();
+    A(g, B(2.4, 1.6, 2.4), M('#d9b6a0'), 0, 0.8, 0);
+    A(g, Cone(1.9, 1.1, 4), M('#c8553d'), 0, 2.15, 0, 0, Math.PI / 4, 0);
+    return g;
+  }
+
+  function buildVehicle(type = 'cart', era = 0) {
+    if (v3BaseModels && v3BaseModels.buildVehicle) {
+      return v3BaseModels.buildVehicle(type, era);
+    }
+    const g = new THREE.Group();
+    A(g, B(1.2, 0.45, 0.7), M('#e11d48'), 0, 0.25, 0);
+    return g;
+  }
+
+  return {
+    buildRoadTile,
+    buildWindmill,
+    buildSolarArray,
+    buildWindTurbine,
+    buildNuclearPlant,
+    buildSapling,
+    buildCivicBuilding,
+    buildCivic: buildCivicBuilding,
+    buildVehicle,
+    buildHuman: v3BaseModels ? v3BaseModels.buildHuman : null,
+    buildAnimal: v3BaseModels ? v3BaseModels.buildAnimal : null,
+    buildHouse: v3BaseModels ? v3BaseModels.buildHouse : null,
+  };
+}
+
+
+
+// === v4.0 Local-AI Innovations, Piecemeal Town Planner, Depletion, Stall & Auto-Replanting Engine ===
+function createV4TownAndEconomy(THREE, ctx) {
+  const TILE = 3.2;
+  const BLOCK_STEP = 4; // City-block avenue spacing: 4 tiles (12.8 units) between avenues -> clean green blocks!
+
+  const econ = {
+    wood: 28,
+    food: 26,
+    stone: 10,
+    ore: 4,
+    goods: 0,
+    money: 28,
+    tradeCount: 0,
+    emergencyImports: 0,
+    lastTrade: 'Ready',
+    oreRichness: 100,
+    soilHealth: 100,
+    energyDemand: 2,
+    renewablePower: 0,
+    fuelBurn: 0,
+    energyDeficit: 0,
+    stalled: false,
+    stallReason: '',
+    conservationMode: false,
+    replantedCount: 0,
+  };
+
+  const INNOV_DEFS = [
+    { id: 'footpaths',     name: 'Footpaths',     icon: '🥾', era: 0 },
+    { id: 'windmills',     name: 'Grain Mills',   icon: '🌾', era: 0 },
+    { id: 'cobblestone',   name: 'Cobblestone',   icon: '🧱', era: 1 },
+    { id: 'forestry',      name: 'Forestry',      icon: '🌲', era: 1 },
+    { id: 'trade_ports',   name: 'Trade Ports',   icon: '⛵', era: 1 },
+    { id: 'steam_power',   name: 'Steam & Fuel',  icon: '🏭', era: 2 },
+    { id: 'solar',         name: 'Solar Arrays',  icon: '☀️', era: 2 },
+    { id: 'wind_turbines', name: 'Wind Power',    icon: '🌬️', era: 2 },
+    { id: 'nuclear',       name: 'Nuclear Plant', icon: '⚛️', era: 3 },
+    { id: 'maglev',        name: 'Maglev Grid',   icon: '🚄', era: 3 },
+  ];
+
+  const innovations = INNOV_DEFS.map(d => ({ ...d, unlocked: d.id === 'footpaths' }));
+  const isUnlocked = (id) => Boolean(innovations.find(i => i.id === id && i.unlocked));
+
+  const roadMap = new Map(); // key "gx,gz" -> { gx, gz, x, z, tier, mask, mesh }
+  const civics = [];         // { id, type, x, z, y, era, mesh }
+  const saplings = [];       // { x, z, y, age, growTime, mesh }
+  const upgradeQueue = [];   // { gx, gz, targetTier }
+  const plannedCivics = [];  // civic type strings queued for piecemeal construction
+
+  let upgradeTimer = 0;
+  let replantTimer = 0;
+  let forestSpreadTimer = 0;
+  let townAnchor = { gx: 0, gz: 0 };
+  let initialized = false;
+
+  const key = (gx, gz) => gx + ',' + gz;
+  const snap = (v) => Math.round(v / TILE);
+  const dist2 = (x1, z1, x2, z2) => { const dx = x1 - x2, dz = z1 - z2; return dx * dx + dz * dz; };
+
+  function isBlockedByBuilding(x, z, pad = 2.65) {
+    const p2 = pad * pad;
+    for (const h of ctx.getHouses()) {
+      if (dist2(x, z, h.position.x, h.position.z) < p2) return true;
+    }
+    for (const c of civics) {
+      if (dist2(x, z, c.x, c.z) < (pad + 0.8) * (pad + 0.8)) return true;
+    }
+    return false;
+  }
+
+  function isNearRoad(x, z, minD) {
+    const d2 = minD * minD;
+    for (const r of roadMap.values()) {
+      if (dist2(x, z, r.x, r.z) < d2) return true;
+    }
+    return false;
+  }
+
+  function computeMask(gx, gz) {
+    let m = 0;
+    if (roadMap.has(key(gx, gz - 1))) m |= 1; // N (-z)
+    if (roadMap.has(key(gx + 1, gz))) m |= 2; // E (+x)
+    if (roadMap.has(key(gx, gz + 1))) m |= 4; // S (+z)
+    if (roadMap.has(key(gx - 1, gz))) m |= 8; // W (-x)
+    return m;
+  }
+
+  function refreshSingleTile(gx, gz) {
+    const r = roadMap.get(key(gx, gz));
+    if (!r) return;
+    const mask = computeMask(gx, gz);
+    r.mask = mask;
+    if (r.mesh && r.mesh.parent) ctx.scene.remove(r.mesh);
+    const mesh = ctx.models.buildRoadTile(r.tier, mask, TILE);
+    if (!mesh) return;
+    const hC = ctx.heightAt(r.x, r.z);
+    const hX = ctx.heightAt(r.x + 1.1, r.z) - ctx.heightAt(r.x - 1.1, r.z);
+    const hZ = ctx.heightAt(r.x, r.z + 1.1) - ctx.heightAt(r.x, r.z - 1.1);
+    mesh.position.set(r.x, hC + 0.08, r.z);
+    mesh.rotation.z = Math.atan2(hX, 2.2) * 0.7;
+    mesh.rotation.x = -Math.atan2(hZ, 2.2) * 0.7;
+    ctx.scene.add(mesh);
+    r.mesh = mesh;
+  }
+
+  function placeOrUpgradeRoad(gx, gz, targetTier) {
+    const x = gx * TILE, z = gz * TILE;
+    if (!ctx.insideIsland(x, z) || ctx.heightAt(x, z) <= ctx.WATER_LEVEL + 0.18) return false;
+    // CRITICAL: NEVER place a road tile on top of a house or civic building!
+    if (isBlockedByBuilding(x, z, 2.7)) return false;
+
+    const k = key(gx, gz);
+    const existing = roadMap.get(k);
+    if (existing) {
+      if (existing.tier >= targetTier) return false;
+      existing.tier = targetTier;
+    } else {
+      roadMap.set(k, { gx, gz, x, z, tier: targetTier, mask: 0, mesh: null });
+    }
+    refreshSingleTile(gx, gz);
+    refreshSingleTile(gx, gz - 1);
+    refreshSingleTile(gx + 1, gz);
+    refreshSingleTile(gx, gz + 1);
+    refreshSingleTile(gx - 1, gz);
+    return true;
+  }
+
+  function queueCorridor(gx1, gz1, gx2, gz2, targetTier) {
+    let gx = gx1, gz = gz1;
+    const seen = new Set();
+    const pushTile = (tx, tz) => {
+      const k = key(tx, tz);
+      if (seen.has(k)) return;
+      seen.add(k);
+      upgradeQueue.push({ gx: tx, gz: tz, targetTier });
+    };
+    pushTile(gx, gz);
+    let guard = 0;
+    while ((gx !== gx2 || gz !== gz2) && guard++ < 80) {
+      if (Math.abs(gx2 - gx) >= Math.abs(gz2 - gz)) gx += Math.sign(gx2 - gx);
+      else gz += Math.sign(gz2 - gz);
+      pushTile(gx, gz);
+    }
+  }
+
+  function computeTownAnchor() {
+    const houses = ctx.getHouses();
+    if (!houses.length) return { gx: 0, gz: 0 };
+    let cx = 0, cz = 0;
+    for (const h of houses) { cx += h.position.x; cz += h.position.z; }
+    cx /= houses.length; cz /= houses.length;
+    // Align anchor to city-block grid
+    return {
+      gx: Math.round(cx / (TILE * BLOCK_STEP)) * BLOCK_STEP,
+      gz: Math.round(cz / (TILE * BLOCK_STEP)) * BLOCK_STEP,
+    };
+  }
+
+  // Queue clean city-block avenues spaced BLOCK_STEP (4) tiles apart — NEVER solid checkerboard slabs!
+  function queueCityBlockAvenues(targetTier, ringRadiusBlocks = 1) {
+    const a = computeTownAnchor();
+    townAnchor = a;
+    const minG = -ringRadiusBlocks * BLOCK_STEP;
+    const maxG = ringRadiusBlocks * BLOCK_STEP;
+    for (let dx = minG; dx <= maxG; dx += BLOCK_STEP) {
+      for (let dz = minG; dz <= maxG; dz++) {
+        upgradeQueue.push({ gx: a.gx + dx, gz: a.gz + dz, targetTier });
+      }
+    }
+    for (let dz = minG; dz <= maxG; dz += BLOCK_STEP) {
+      for (let dx = minG; dx <= maxG; dx++) {
+        upgradeQueue.push({ gx: a.gx + dx, gz: a.gz + dz, targetTier });
+      }
+    }
+  }
+
+  function queueExistingRoadUpgrades(targetTier) {
+    for (const r of roadMap.values()) {
+      if (r.tier < targetTier) upgradeQueue.push({ gx: r.gx, gz: r.gz, targetTier });
+    }
+  }
+
+  function findCleanCivicLot(type) {
+    const candidates = [];
+    if (type === 'port' && ctx.getCoastSpots().length) {
+      for (const s of ctx.getCoastSpots()) candidates.push({ x: s.x, z: s.z });
+    } else if (type === 'mine' && ctx.getMountainSpots().length) {
+      for (const s of ctx.getMountainSpots()) candidates.push({ x: s.x, z: s.z });
+    } else if (type === 'wind_turbine' && ctx.getMountainSpots().length) {
+      for (const s of ctx.getMountainSpots()) candidates.push({ x: s.x, z: s.z });
+    }
+
+    // Prefer clean non-road lots adjacent to existing road corridors (3.8–7.8 units off road)
+    for (const r of roadMap.values()) {
+      const offsets = [
+        [TILE * 1.35, 0], [-TILE * 1.35, 0], [0, TILE * 1.35], [0, -TILE * 1.35],
+        [TILE * 1.5, TILE * 1.5], [-TILE * 1.5, TILE * 1.5], [TILE * 1.5, -TILE * 1.5], [-TILE * 1.5, -TILE * 1.5]
+      ];
+      for (const [ox, oz] of offsets) candidates.push({ x: r.x + ox, z: r.z + oz });
+    }
+
+    // Fallback ring around town anchor
+    const ax = townAnchor.gx * TILE, az = townAnchor.gz * TILE;
+    for (let rad = 8; rad <= 32; rad += 5) {
+      for (let ang = 0; ang < Math.PI * 2; ang += Math.PI / 6) {
+        candidates.push({ x: ax + Math.cos(ang) * rad, z: az + Math.sin(ang) * rad });
+      }
+    }
+
+    // Shuffle slightly so structures distribute organically around town blocks
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = candidates[i]; candidates[i] = candidates[j]; candidates[j] = tmp;
+    }
+
+    for (const c of candidates) {
+      if (!ctx.insideIsland(c.x, c.z)) continue;
+      const h = ctx.heightAt(c.x, c.z);
+      if (h <= ctx.WATER_LEVEL + 0.35) continue;
+      if (type !== 'mine' && type !== 'wind_turbine' && h > 5.8) continue;
+      // Strict clearance: NEVER on top of a road, house, or existing civic
+      if (isNearRoad(c.x, c.z, 3.35)) continue;
+      if (isBlockedByBuilding(c.x, c.z, 5.2)) continue;
+      return { x: c.x, z: c.z, y: h };
+    }
+    return null;
+  }
+
+  function spawnCivicNow(type, era = 1) {
+    const lot = findCleanCivicLot(type);
+    if (!lot) return null;
+    const mesh = ctx.models.buildCivicBuilding(type, era);
+    if (!mesh) return null;
+    mesh.position.set(lot.x, lot.y, lot.z);
+    ctx.scene.add(mesh);
+    const entry = { id: type + '_' + civics.length, type, x: lot.x, z: lot.z, y: lot.y, era, mesh };
+    civics.push(entry);
+    return entry;
+  }
+
+  function plantSaplingBurst(count) {
+    let planted = 0;
+    const maxR = (ctx.ISLAND_R || 58) - 6;
+    for (let tries = 0; tries < count * 22 && planted < count; tries++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 6 + Math.sqrt(Math.random()) * (maxR - 6);
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (!ctx.insideIsland(x, z)) continue;
+      const h = ctx.heightAt(x, z);
+      if (h <= ctx.WATER_LEVEL + 0.35 || h > 4.8) continue;
+      if (isNearRoad(x, z, 2.8) || isBlockedByBuilding(x, z, 3.8)) continue;
+      const mesh = ctx.models.buildSapling();
+      mesh.position.set(x, h, z);
+      mesh.scale.setScalar(0.45);
+      ctx.scene.add(mesh);
+      saplings.push({
+        x, z, y: h, age: 0,
+        growTime: isUnlocked('forestry') ? 6.5 : 11.5,
+        mesh,
+      });
+      planted++;
+    }
+    return planted;
+  }
+
+  function applyInnovationEffects(id, era = 1) {
+    if (id === 'windmills') {
+      plannedCivics.push('windmill', 'windmill');
+      if (ctx.toast) ctx.toast('🌾 Wind-Powered Grain Mills', 'Pre-electric windmills boost farm food +55%');
+    } else if (id === 'cobblestone') {
+      queueExistingRoadUpgrades(1);
+      queueCityBlockAvenues(1, 1);
+      plannedCivics.push('school', 'market');
+      if (ctx.toast) ctx.toast('🧱 Cobblestone & Masonry', 'Roads upgrading piecemeal to cobblestone');
+    } else if (id === 'forestry') {
+      plantSaplingBurst(4);
+      if (ctx.toast) ctx.toast('🌲 Forestry & Silviculture', 'Faster sapling regrowth & sustainable timber');
+    } else if (id === 'trade_ports') {
+      plannedCivics.push('port');
+      if (ctx.toast) ctx.toast('⛵ Trade Ports & Currency', 'Distant-land imports & trade ships online');
+    } else if (id === 'steam_power') {
+      queueExistingRoadUpgrades(2);
+      queueCityBlockAvenues(2, 2);
+      plannedCivics.push('factory', 'hospital', 'library');
+      if (ctx.toast) ctx.toast('🏭 Steam & Fuel Power', 'Paved avenues & industry — watch wood/fuel burn!');
+    } else if (id === 'solar') {
+      plannedCivics.push('solar', 'solar');
+      if (ctx.toast) ctx.toast('☀️ Solar Arrays Unlocked', '+20 clean renewable power slashes fuel burn');
+    } else if (id === 'wind_turbines') {
+      plannedCivics.push('wind_turbine', 'wind_turbine');
+      if (ctx.toast) ctx.toast('🌬️ Modern Wind Turbines', '+18 clean wind power added to grid');
+    } else if (id === 'nuclear') {
+      plannedCivics.push('nuclear');
+      if (ctx.toast) ctx.toast('⚛️ Nuclear Power Plant', '+65 clean baseload energy — fuel stalls broken!');
+    } else if (id === 'maglev') {
+      queueExistingRoadUpgrades(3);
+      plannedCivics.push('launchpad');
+      if (ctx.toast) ctx.toast('🚄 Maglev & Smart Grid', 'Core avenues upgrading piecemeal to cyan maglev');
+    }
+  }
+
+  function unlockInnovation(id, immediateSpawn = false) {
+    const inv = innovations.find(i => i.id === id);
+    if (!inv || inv.unlocked) return false;
+    inv.unlocked = true;
+    applyInnovationEffects(id, inv.era);
+    if (immediateSpawn) {
+      while (plannedCivics.length > 0) {
+        const nextType = plannedCivics.shift();
+        spawnCivicNow(nextType, inv.era);
+      }
+      // Also process a small batch of road upgrades right away so visual change is immediate
+      let done = 0;
+      while (upgradeQueue.length > 0 && done < 10) {
+        const it = upgradeQueue.shift();
+        if (placeOrUpgradeRoad(it.gx, it.gz, it.targetTier)) done++;
+      }
+    }
+    return true;
+  }
+
+  function rebuildForEra(era) {
+    const houses = ctx.getHouses();
+    if (!houses.length) return;
+    townAnchor = computeTownAnchor();
+
+    // First initialization: lay clean initial dirt footpaths connecting block avenues without hitting houses
+    if (!initialized || roadMap.size === 0) {
+      initialized = true;
+      queueCityBlockAvenues(0, 1);
+      // Seed initial ~10 footpath tiles immediately so town starts with trails
+      let seeded = 0;
+      while (upgradeQueue.length > 0 && seeded < 12) {
+        const it = upgradeQueue.shift();
+        if (placeOrUpgradeRoad(it.gx, it.gz, it.targetTier)) seeded++;
+      }
+    }
+
+    // Piecemeal era milestones: queue appropriate innovations instead of snapping the entire map at once
+    if (era >= 1) {
+      if (!isUnlocked('windmills')) unlockInnovation('windmills', false);
+      if (!isUnlocked('cobblestone')) unlockInnovation('cobblestone', false);
+    }
+    if (era >= 2) {
+      if (!isUnlocked('forestry')) unlockInnovation('forestry', false);
+      if (!isUnlocked('trade_ports')) unlockInnovation('trade_ports', false);
+      if (!isUnlocked('steam_power')) unlockInnovation('steam_power', false);
+    }
+    if (era >= 3) {
+      if (!isUnlocked('solar')) unlockInnovation('solar', false);
+      if (!isUnlocked('wind_turbines')) unlockInnovation('wind_turbines', false);
+      if (!isUnlocked('nuclear')) unlockInnovation('nuclear', false);
+      if (!isUnlocked('maglev')) unlockInnovation('maglev', false);
+    }
+  }
+
+  function addResource(kind, amount) {
+    if (kind === 'food') {
+      const millBonus = isUnlocked('windmills') ? 1.55 : 1.0;
+      const soilFactor = 0.45 + 0.55 * (econ.soilHealth / 100);
+      econ.food += amount * millBonus * soilFactor;
+    } else if (kind === 'wood') {
+      const forestBonus = isUnlocked('forestry') ? 1.35 : 1.0;
+      econ.wood += amount * forestBonus;
+    } else if (kind === 'ore' || kind === 'stone') {
+      const richFactor = 0.35 + 0.65 * (econ.oreRichness / 100);
+      econ[kind] += amount * richFactor;
+      econ.oreRichness = Math.max(20, econ.oreRichness - amount * 0.12);
+    } else if (typeof econ[kind] === 'number') {
+      econ[kind] += amount;
+    }
+  }
+
+  function runDistantTrade(era = 1) {
+    let summary = '';
+    if (econ.food < 12 && econ.money >= 8) {
+      econ.money -= 8; econ.food += 26;
+      summary = 'Bought +26 Food (-8g)';
+    } else if (econ.wood < 10 && econ.money >= 8) {
+      econ.money -= 8; econ.wood += 26;
+      summary = 'Bought +26 Fuel (-8g)';
+    } else if (econ.goods >= 6) {
+      const sold = Math.min(12, Math.floor(econ.goods));
+      const earn = sold * (4 + era);
+      econ.goods -= sold; econ.money += earn;
+      summary = 'Exported ' + sold + ' Goods (+' + earn + 'g)';
+    } else if (econ.wood >= 24) {
+      econ.wood -= 16; econ.money += 18; econ.food += 8;
+      summary = 'Timber Export (+18g, +8 Food)';
+    } else {
+      econ.money += 14; econ.food += 10; econ.wood += 8;
+      summary = 'Coastal Charter (+14g, +10 Food, +8 Wood)';
+    }
+    econ.tradeCount++;
+    econ.lastTrade = summary;
+    return { summary, money: Math.floor(econ.money) };
+  }
+
+  function toggleConservation() {
+    econ.conservationMode = !econ.conservationMode;
+    return econ.conservationMode;
+  }
+
+  function depleteForTest() {
+    // Strip trees to 0, drain wood & money so auto-replanting & stall trigger deterministically
+    const trees = ctx.getTrees().slice();
+    for (const t of trees) ctx.removeTree({ x: t.x, z: t.z });
+    econ.wood = 0;
+    econ.food = 0;
+    econ.money = 0;
+    econ.soilHealth = 42;
+    if (!isUnlocked('steam_power')) {
+      const sp = innovations.find(i => i.id === 'steam_power');
+      if (sp) sp.unlocked = true;
+    }
+    return getSnapshot();
+  }
+
+  function tick(dt, era = 0, pop = 4) {
+    const safeDt = Math.min(Math.max(dt, 0.01), 0.5);
+    const treeCount = ctx.getTrees().length;
+
+    // 1. AUTOMATIC TREE REPLANTING (MANDATORY)
+    if (treeCount === 0 && saplings.length < 6) {
+      const planted = plantSaplingBurst(7 - saplings.length);
+      if (planted > 0 && ctx.toast) {
+        ctx.toast('🌱 Auto-Reforestation', 'Forest depleted — villagers planted ' + planted + ' new saplings');
+      }
+    } else if (treeCount < 12 && saplings.length < 10) {
+      replantTimer += safeDt;
+      const interval = isUnlocked('forestry') ? 1.4 : 2.6;
+      if (replantTimer >= interval) {
+        replantTimer = 0;
+        plantSaplingBurst(2);
+      }
+    }
+
+    // Grow active saplings into full trees
+    for (let i = saplings.length - 1; i >= 0; i--) {
+      const s = saplings[i];
+      s.age += safeDt;
+      const p = Math.min(1, s.age / s.growTime);
+      const sc = 0.4 + p * 0.85;
+      if (s.mesh) s.mesh.scale.set(sc, sc, sc);
+      if (s.age >= s.growTime) {
+        if (s.mesh && s.mesh.parent) ctx.scene.remove(s.mesh);
+        ctx.spawnTree(s.x, s.z);
+        saplings.splice(i, 1);
+        econ.replantedCount++;
+      }
+    }
+
+    // Gentle natural forest expansion when healthy
+    forestSpreadTimer += safeDt;
+    if (forestSpreadTimer >= 9 && treeCount >= 12 && treeCount < 220) {
+      forestSpreadTimer = 0;
+      const trees = ctx.getTrees();
+      const parent = trees[Math.floor(Math.random() * trees.length)];
+      if (parent) {
+        const ang = Math.random() * Math.PI * 2;
+        const nx = parent.x + Math.cos(ang) * 4.5, nz = parent.z + Math.sin(ang) * 4.5;
+        if (ctx.insideIsland(nx, nz) && ctx.heightAt(nx, nz) > ctx.WATER_LEVEL + 0.35 && !isNearRoad(nx, nz, 2.8) && !isBlockedByBuilding(nx, nz, 3.8)) {
+          ctx.spawnTree(nx, nz);
+        }
+      }
+    }
+
+    // 2. ENERGY DEMAND, RENEWABLES & OVER-EXPLOITATION
+    const factories = civics.filter(c => c.type === 'factory').length;
+    let demand = 1.5 + pop * 0.28 + (isUnlocked('steam_power') ? 8 : 0) + factories * 5 + era * 2.5;
+    if (econ.conservationMode) demand *= 0.65;
+    econ.energyDemand = Number(demand.toFixed(1));
+
+    let renew = 0;
+    for (const c of civics) {
+      if (c.type === 'solar' || c.type === 'solar_array') renew += 10;
+      else if (c.type === 'wind_turbine') renew += 9;
+      else if (c.type === 'nuclear' || c.type === 'nuclear_plant') renew += 65;
+    }
+    econ.renewablePower = renew;
+
+    const netFuelDemand = Math.max(0, econ.energyDemand - econ.renewablePower);
+    econ.energyDeficit = netFuelDemand;
+    const fuelBurnThisTick = netFuelDemand * 0.24 * safeDt;
+    econ.fuelBurn = Number((netFuelDemand * 0.24).toFixed(2));
+
+    if (fuelBurnThisTick > 0) {
+      econ.wood = Math.max(0, econ.wood - fuelBurnThisTick);
+    }
+
+    // Food consumption & passive baseline production (windmills boost food BEFORE electricity!)
+    const foodCons = (0.4 + pop * 0.11) * (econ.conservationMode ? 0.65 : 1.0) * safeDt;
+    const millBoost = isUnlocked('windmills') ? 1.55 : 1.0;
+    const soilFactor = 0.4 + 0.6 * (econ.soilHealth / 100);
+    const passiveFood = (0.38 + Math.min(pop, 20) * 0.06) * millBoost * soilFactor * safeDt;
+    econ.food = Math.max(0, econ.food + passiveFood - foodCons);
+
+    // Passive civic/factory goods & income when not stalled
+    if (!econ.stalled) {
+      if (factories > 0 && econ.wood > 2) econ.goods += factories * 0.25 * safeDt;
+      if (civics.some(c => c.type === 'market' || c.type === 'port')) econ.money += 0.32 * safeDt;
+    }
+
+    // Soil health & ore richness ecology
+    if (treeCount < 15) econ.soilHealth = Math.max(38, econ.soilHealth - 0.65 * safeDt);
+    else if (treeCount >= 22 || isUnlocked('windmills')) econ.soilHealth = Math.min(100, econ.soilHealth + 0.45 * safeDt);
+    econ.oreRichness = Math.min(100, econ.oreRichness + 0.08 * safeDt);
+
+    // 3. AUTOMATIC MONEY-FOR-FOOD / MONEY-FOR-FUEL IMPORTS
+    if (econ.food < 4 && econ.money >= 10) {
+      econ.money -= 10;
+      econ.food += 22;
+      econ.emergencyImports++;
+      econ.lastTrade = 'Emergency Food Import (-10g)';
+    }
+    if (econ.wood < 3 && netFuelDemand > 0.5 && econ.money >= 10) {
+      econ.money -= 10;
+      econ.wood += 22;
+      econ.emergencyImports++;
+      econ.lastTrade = 'Emergency Fuel Import (-10g)';
+    }
+
+    // 4. SOCIETAL STALL CHECK
+    const outOfFood = econ.food <= 0.25;
+    const outOfFuel = econ.wood <= 0.25 && netFuelDemand > 1.0;
+    if ((outOfFood || outOfFuel) && econ.money < 10) {
+      econ.stalled = true;
+      const why = outOfFood && outOfFuel ? 'Out of food, fuel & funds'
+        : outOfFood ? 'Out of food & funds'
+        : 'Out of fuel & funds';
+      econ.stallReason = 'Stalled: ' + why + ' — plant trees, toggle Conserve, Trade, or unlock Solar/Nuclear';
+    } else {
+      econ.stalled = false;
+      econ.stallReason = '';
+    }
+
+    // 5. PIECEMEAL UPGRADES & ORGANIC INNOVATION UNLOCKS (PAUSED WHEN STALLED!)
+    if (!econ.stalled) {
+      upgradeTimer += safeDt;
+      if (upgradeTimer >= 1.15) {
+        upgradeTimer = 0;
+        let builtRoads = 0;
+        while (upgradeQueue.length > 0 && builtRoads < 3) {
+          const item = upgradeQueue.shift();
+          if (placeOrUpgradeRoad(item.gx, item.gz, item.targetTier)) builtRoads++;
+        }
+        if (plannedCivics.length > 0) {
+          const nextCivic = plannedCivics.shift();
+          spawnCivicNow(nextCivic, era);
+        }
+      }
+
+      // Natural innovation progression based on resources & era
+      if (!isUnlocked('windmills') && econ.wood >= 24 && econ.food >= 18) unlockInnovation('windmills', false);
+      if (!isUnlocked('cobblestone') && econ.wood >= 42 && econ.stone >= 12) unlockInnovation('cobblestone', false);
+      if (!isUnlocked('forestry') && (econ.wood >= 58 || econ.replantedCount >= 3)) unlockInnovation('forestry', false);
+      if (!isUnlocked('trade_ports') && econ.wood >= 70 && econ.stone >= 20) unlockInnovation('trade_ports', false);
+      if (!isUnlocked('steam_power') && (era >= 2 || (econ.stone >= 42 && econ.ore >= 10))) unlockInnovation('steam_power', false);
+      if (!isUnlocked('solar') && era >= 2 && econ.money >= 40 && econ.ore >= 15) unlockInnovation('solar', false);
+      if (!isUnlocked('wind_turbines') && era >= 2 && econ.money >= 65 && econ.ore >= 24) unlockInnovation('wind_turbines', false);
+      if (!isUnlocked('nuclear') && era >= 3 && econ.money >= 95 && econ.ore >= 35) unlockInnovation('nuclear', false);
+      if (!isUnlocked('maglev') && isUnlocked('nuclear') && econ.goods >= 18) unlockInnovation('maglev', false);
+    }
+
+    // 6. ANIMATE WINDMILL / WIND TURBINE ROTORS & NUCLEAR STEAM
+    const nowSec = performance.now() * 0.001;
+    for (const c of civics) {
+      if (!c.mesh || !c.mesh.userData) continue;
+      if (c.mesh.userData.rotor) {
+        c.mesh.userData.rotor.rotation.z -= safeDt * (c.type === 'wind_turbine' ? 2.4 : 1.4);
+      }
+      if (c.mesh.userData.steam) {
+        c.mesh.userData.steam.children.forEach((p, idx) => {
+          p.position.y = 3.55 + ((nowSec * 0.65 + idx * 0.45) % 1.45);
+          const sc = 0.8 + ((nowSec * 0.4 + idx * 0.3) % 0.6);
+          p.scale.setScalar(sc);
+        });
+      }
+    }
+  }
+
+  function getRoadTiles() {
+    const list = [];
+    for (const r of roadMap.values()) {
+      const neighbors = [];
+      const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      for (const [dx, dz] of dirs) {
+        const nb = roadMap.get(key(r.gx + dx, r.gz + dz));
+        if (nb) neighbors.push({ gx: nb.gx, gz: nb.gz, x: nb.x, z: nb.z });
+      }
+      list.push({ gx: r.gx, gz: r.gz, x: r.x, z: r.z, tier: r.tier, mask: r.mask, neighbors });
+    }
+    return list;
+  }
+
+  function getCivics() { return civics; }
+  function getInnovations() { return innovations.map(i => ({ ...i })); }
+  function getSaplings() { return saplings.map(s => ({ x: s.x, z: s.z, age: s.age, growTime: s.growTime })); }
+
+  function getSnapshot() {
+    return {
+      ...econ,
+      civicCount: civics.length,
+      roadCount: roadMap.size,
+      saplingCount: saplings.length,
+      queuedRoadUpgrades: upgradeQueue.length,
+      queuedCivics: plannedCivics.length,
+      unlockedInnovations: innovations.filter(i => i.unlocked).map(i => i.id),
+      innovations: getInnovations(),
+    };
+  }
+
+  function reset() {
+    for (const r of roadMap.values()) if (r.mesh && r.mesh.parent) ctx.scene.remove(r.mesh);
+    roadMap.clear();
+    for (const c of civics) if (c.mesh && c.mesh.parent) ctx.scene.remove(c.mesh);
+    civics.length = 0;
+    for (const s of saplings) if (s.mesh && s.mesh.parent) ctx.scene.remove(s.mesh);
+    saplings.length = 0;
+    upgradeQueue.length = 0;
+    plannedCivics.length = 0;
+    initialized = false;
+    Object.assign(econ, {
+      wood: 28, food: 26, stone: 10, ore: 4, goods: 0, money: 28,
+      tradeCount: 0, emergencyImports: 0, lastTrade: 'Ready',
+      oreRichness: 100, soilHealth: 100, energyDemand: 2, renewablePower: 0,
+      fuelBurn: 0, energyDeficit: 0, stalled: false, stallReason: '',
+      conservationMode: false, replantedCount: 0,
+    });
+    for (const inv of innovations) inv.unlocked = (inv.id === 'footpaths');
+  }
+
+  return {
+    rebuildForEra,
+    tick,
+    addResource,
+    runDistantTrade,
+    toggleConservation,
+    unlockInnovation,
+    depleteForTest,
+    getRoadTiles,
+    getCivics,
+    getInnovations,
+    getSaplings,
+    getSnapshot,
+    reset,
+  };
+}
+
+
 function initV3() {
-  const models = createV3Models(THREE);
+  const v3BaseModels = createV3Models(THREE);
+  const models = createV4Models(THREE, v3BaseModels);
   let lastEra = -1;
   let started = false;
 
@@ -3540,7 +4598,7 @@ function initV3() {
     return spots;
   }
 
-  const town = createV3EconomyTown(THREE, {
+  const town = createV4TownAndEconomy(THREE, {
     scene,
     models,
     heightAt: heightAt,
@@ -3551,6 +4609,9 @@ function initV3() {
     spawnTree: spawnTreeAt,
     getMountainSpots,
     getCoastSpots,
+    removeTree: removeTreeNear,
+    ISLAND_R,
+    toast,
   });
 
   const agents = createV3VehiclesAgents(THREE, {
@@ -3628,7 +4689,24 @@ function initV3() {
         money: Math.floor(snap.money),
         tradeCount: snap.tradeCount,
         lastTrade: snap.lastTrade,
+        emergencyImports: snap.emergencyImports,
+        oreRichness: Math.round(snap.oreRichness),
+        soilHealth: Math.round(snap.soilHealth),
+        energyDemand: snap.energyDemand,
+        renewablePower: snap.renewablePower,
+        fuelBurn: snap.fuelBurn,
+        energyDeficit: Number((snap.energyDeficit || 0).toFixed(1)),
+        stalled: snap.stalled,
+        stallReason: snap.stallReason,
+        conservationMode: snap.conservationMode,
+        replantedCount: snap.replantedCount,
       },
+      saplingCount: snap.saplingCount,
+      queuedRoadUpgrades: snap.queuedRoadUpgrades,
+      queuedCivics: snap.queuedCivics,
+      unlockedInnovations: snap.unlockedInnovations,
+      innovations: snap.innovations,
+      roadTiles: town.getRoadTiles().map(r => ({ gx: r.gx, gz: r.gz, x: r.x, z: r.z, tier: r.tier, mask: r.mask })),
       civicCount: snap.civicCount,
       civics: town.getCivics().map(c => ({ type: c.type, x: Math.round(c.x), z: Math.round(c.z), era: c.era })),
       roadCount: snap.roadCount,
@@ -3640,6 +4718,9 @@ function initV3() {
 
   return {
     tick, reset, onStarterIsland, syncEra, getState,
+    toggleConservation: () => town.toggleConservation(),
+    unlockInnovation: (id, immediate = true) => town.unlockInnovation(id, immediate),
+    depleteForTest: () => town.depleteForTest(),
     triggerTrade: () => {
       const res = town.runDistantTrade(v2.getState().era);
       toast('⛵ Distant-Land Trade', res.summary || 'Ships dispatched');
@@ -3661,6 +4742,39 @@ function initV3() {
 }
 
 const v3 = initV3();
+
+const stPowerEl = document.getElementById('stPower');
+const stPowerPill = document.getElementById('stPowerPill');
+const innovStripEl = document.getElementById('innovStrip');
+const stallBannerEl = document.getElementById('stallBanner');
+const stallTextEl = document.getElementById('stallText');
+const conserveBtn = document.getElementById('conserveBtn');
+const detailsToggleBtn = document.getElementById('detailsToggleBtn');
+const lhEraEl = document.getElementById('lhEra');
+const lhYearEl = document.getElementById('lhYear');
+const lhPopEl = document.getElementById('lhPop');
+const lhWoodEl = document.getElementById('lhWood');
+const lhFoodEl = document.getElementById('lhFood');
+const lhPowerEl = document.getElementById('lhPower');
+const lhMoneyEl = document.getElementById('lhMoney');
+const lhStallEl = document.getElementById('lhStall');
+
+if (conserveBtn) {
+  conserveBtn.addEventListener('click', () => {
+    const on = v3.toggleConservation();
+    toast(on ? '🌿 Conservation On' : '🌿 Conservation Off', on ? 'Fuel & food burn reduced by 35%' : 'Normal consumption resumed');
+    updateV3Hud();
+  });
+}
+if (detailsToggleBtn) {
+  detailsToggleBtn.addEventListener('click', () => {
+    const civHud = document.getElementById('civHud');
+    if (!civHud) return;
+    const open = civHud.classList.toggle('drawer-open');
+    detailsToggleBtn.classList.toggle('active', open);
+  });
+}
+
 const stOreEl = document.getElementById('stOre');
 const stGoodsEl = document.getElementById('stGoods');
 const stMoneyEl = document.getElementById('stMoney');
@@ -3687,6 +4801,34 @@ function updateV3Hud() {
   if (stRoadsEl) stRoadsEl.textContent = String(s3.roadCount);
   if (stTreesEl) stTreesEl.textContent = String(s3.treeCount);
   if (stTradeStatusEl) stTradeStatusEl.textContent = '⛵ ' + (e.lastTrade && e.lastTrade !== 'None' ? e.lastTrade : ('Trades: ' + e.tradeCount));
+
+  if (stPowerEl) stPowerEl.textContent = Math.round(e.renewablePower) + '/' + Math.round(e.energyDemand);
+  if (stPowerPill) {
+    stPowerPill.classList.toggle('clean', e.renewablePower >= e.energyDemand && e.renewablePower > 0);
+    stPowerPill.classList.toggle('deficit', e.stalled || (e.wood <= 2 && e.energyDemand > e.renewablePower));
+  }
+  if (conserveBtn) conserveBtn.classList.toggle('active', Boolean(e.conservationMode));
+  if (stallBannerEl && stallTextEl) {
+    stallBannerEl.classList.toggle('visible', Boolean(e.stalled));
+    stallTextEl.textContent = e.stallReason || '';
+  }
+  if (innovStripEl && Array.isArray(s3.innovations)) {
+    const nextIdx = s3.innovations.findIndex(i => !i.unlocked);
+    innovStripEl.innerHTML = s3.innovations.map((inv, idx) =>
+      '<span class="innov-pill ' + (inv.unlocked ? 'unlocked' : idx === nextIdx ? 'next' : '') + '" title="' + inv.name + '">' + inv.icon + ' ' + inv.name + '</span>'
+    ).join('');
+  }
+  // Sync compact phone landscape HUD bar
+  const v2s = v2.getState();
+  if (lhEraEl) lhEraEl.textContent = ERA_ICONS[v2s.era] || '🏕️';
+  if (lhYearEl) lhYearEl.textContent = 'Y' + v2s.year;
+  if (lhPopEl) lhPopEl.textContent = String((s3.counts.villagers || 0) + (s3.counts.androids || 0));
+  if (lhWoodEl) lhWoodEl.textContent = String(e.wood);
+  if (lhFoodEl) lhFoodEl.textContent = String(e.food);
+  if (lhPowerEl) lhPowerEl.textContent = Math.round(e.renewablePower) + '/' + Math.round(e.energyDemand);
+  if (lhMoneyEl) lhMoneyEl.textContent = String(e.money);
+  if (lhStallEl) lhStallEl.classList.toggle('visible', Boolean(e.stalled));
+
 }
 window.WorldPainter = {
   state,
@@ -3698,6 +4840,10 @@ window.WorldPainter = {
   getV2History: () => v2.getHistory(),
   setEra: (e) => { v2.setEra(e); if (typeof v3 !== 'undefined') { v3.syncEra(true); updateV3Hud(); } },
   getV3State: () => v3.getState(),
+  getV4State: () => v3.getState(),
+  unlockInnovation: (id, immediate = true) => { const r = v3.unlockInnovation(id, immediate); updateV3Hud(); return r; },
+  toggleConservation: () => { const r = v3.toggleConservation(); updateV3Hud(); return r; },
+  depleteForTest: () => { const r = v3.depleteForTest(); updateV3Hud(); return r; },
   triggerTrade: () => { const r = v3.triggerTrade(); updateV3Hud(); return r; },
   stepSim: (sec) => { const r = v3.stepSim(sec); updateV3Hud(); return r; },
   setCamera: (x, y, z, tx = 0, ty = 0, tz = 0) => { camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); },

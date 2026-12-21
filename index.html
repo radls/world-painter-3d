@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>World Painter 3D v7.2</title>
+<title>World Painter 3D v7.3</title>
 <link rel="icon" href="data:," />
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
@@ -244,12 +244,99 @@
     #toasts { top: auto !important; bottom: 54px !important; right: 8px !important; max-width: 210px !important; }
   }
 
-  /* === MOBILE PORTRAIT === */
-  @media (max-width: 600px) and (orientation: portrait) {
-    #civHud { width: calc(100vw - 16px) !important; max-width: calc(100vw - 16px) !important; padding: 5px 8px !important; gap: 4px !important; }
-    .v4-links { display: none !important; }
-    .innov-pill { font-size: 9.5px; padding: 1px 6px; }
-    #toasts { top: auto !important; bottom: 138px !important; right: 8px !important; max-width: 220px !important; }
+  /* === MOBILE PORTRAIT (v7.3: Compact Top Bar + Collapsed Info Drawer + Full Island View) === */
+  @media (max-width: 640px) and (orientation: portrait) {
+    #topbar {
+      top: max(6px, env(safe-area-inset-top)) !important;
+      left: max(8px, env(safe-area-inset-left)) !important;
+      right: max(8px, env(safe-area-inset-right)) !important;
+      padding: 5px 8px !important;
+      border-radius: 14px !important;
+      gap: 4px 6px !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+    }
+    .brand { gap: 5px !important; }
+    .brand .logo { font-size: 18px !important; }
+    .brand h1 { font-size: 13px !important; }
+    .brand p, .brand-full, .life, .tl, .v4-links, #snapBtn, #msBtn { display: none !important; }
+    .brand-short { display: inline !important; }
+    .top-actions { gap: 4px !important; flex-shrink: 0; }
+    .seg { padding: 2px !important; border-radius: 10px !important; }
+    .seg button { padding: 2px 5px !important; font-size: 11.5px !important; min-height: 24px !important; }
+    .icon-btn { width: 28px !important; height: 28px !important; font-size: 13px !important; border-radius: 9px !important; }
+    #seasonBtn, #supportBtn { height: 28px !important; min-height: 28px !important; padding: 0 7px !important; font-size: 11px !important; border-radius: 10px !important; }
+    #supportBtn .sup-lbl { display: none !important; }
+    #landscapeHud {
+      display: flex !important;
+      order: 3 !important;
+      flex-basis: 100% !important;
+      width: 100% !important;
+      justify-content: space-between !important;
+      gap: 3px !important;
+      padding-top: 3px !important;
+      border-top: 1px solid rgba(29,42,68,0.08) !important;
+      overflow: hidden !important;
+    }
+    #landscapeHud .lh-pill { padding: 2px 5px !important; font-size: 10.5px !important; gap: 2px !important; }
+    #detailsToggleBtn { padding: 2px 8px !important; font-size: 11px !important; min-height: 24px !important; flex-shrink: 0 !important; }
+
+    #civHud {
+      display: none !important;
+      top: calc(max(6px, env(safe-area-inset-top)) + 108px) !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: calc(100vw - 16px) !important;
+      max-width: calc(100vw - 16px) !important;
+      max-height: calc(100vh - 228px) !important;
+      overflow-y: auto !important;
+      z-index: 24 !important;
+      padding: 7px 9px !important;
+      gap: 5px !important;
+      border-radius: 16px !important;
+    }
+    #civHud.visible.drawer-open { display: flex !important; }
+    .civ-head { gap: 4px 8px !important; }
+    .civ-econ { gap: 5px 8px !important; font-size: 11px !important; }
+
+    #toolbar {
+      bottom: max(8px, env(safe-area-inset-bottom)) !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: calc(100vw - 14px) !important;
+      max-width: calc(100vw - 14px) !important;
+      padding: 5px 6px !important;
+      gap: 5px !important;
+      border-radius: 16px !important;
+      box-sizing: border-box !important;
+    }
+    #brushRow { gap: 3px !important; flex-wrap: nowrap !important; width: 100% !important; }
+    .brush {
+      min-width: 0 !important;
+      flex: 1 1 0 !important;
+      padding: 4px 1px !important;
+      min-height: 40px !important;
+      border-radius: 10px !important;
+      gap: 1px !important;
+    }
+    .brush .bi { font-size: 16px !important; line-height: 1 !important; }
+    .brush .bl, .brush .lbl, .brush .name, .brush .label, .brush span:nth-child(2) { font-size: 8.5px !important; letter-spacing: -0.2px; }
+    #controlsRow {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 4px !important;
+      flex-wrap: nowrap !important;
+      width: 100% !important;
+    }
+    .mode-seg button { padding: 3px 6px !important; font-size: 10.5px !important; min-height: 28px !important; }
+    .size-wrap { padding: 2px 6px !important; font-size: 10.5px !important; height: 32px !important; gap: 4px !important; }
+    .size-wrap input[type=range] { width: 52px !important; }
+    .ctl { height: 32px !important; min-height: 32px !important; padding: 0 7px !important; font-size: 11px !important; border-radius: 10px !important; gap: 3px !important; }
+    .ctl .cl { display: none !important; }
+    #redoBtn, #clearBtn { display: none !important; }
+    #toasts { top: auto !important; bottom: 108px !important; right: 8px !important; max-width: 220px !important; }
   }
 
 
@@ -384,7 +471,7 @@
 </head>
 <body>
   <div id="topbar" class="glass">
-    <div class="brand"><span class="logo">🎨</span><div><h1><span class="brand-full">World Painter 3D</span><span class="brand-short">WP3D</span><span class="v2-badge">v7.2</span><span class="v4-links"><a class="v1-link" href="./v7.1/" title="v7.1">v7.1</a><a class="v1-link" href="./v7/" title="v7.0">v7</a><a class="v1-link" href="./v6/" title="v6.0">v6</a><a class="v1-link" href="./v5/" title="v5.0">v5</a><a class="v1-link" href="./v4/" title="v4.0">v4</a><a class="v1-link" href="./v3/" title="v3.0">v3</a><a class="v1-link" href="./v2/" title="v2.0">v2</a><a class="v1-link" href="./v1/" title="v1.0">v1</a></span></h1><p>Paint a living world into existence</p></div></div>
+    <div class="brand"><span class="logo">🎨</span><div><h1><span class="brand-full">World Painter 3D</span><span class="brand-short">WP3D</span><span class="v2-badge">v7.3</span><span class="v4-links"><a class="v1-link" href="./v7.2/" title="v7.2">v7.2</a><a class="v1-link" href="./v7.1/" title="v7.1">v7.1</a><a class="v1-link" href="./v7/" title="v7.0">v7</a><a class="v1-link" href="./v6/" title="v6.0">v6</a><a class="v1-link" href="./v5/" title="v5.0">v5</a><a class="v1-link" href="./v4/" title="v4.0">v4</a><a class="v1-link" href="./v3/" title="v3.0">v3</a><a class="v1-link" href="./v2/" title="v2.0">v2</a><a class="v1-link" href="./v1/" title="v1.0">v1</a></span></h1><p>Paint a living world into existence</p></div></div>
     <div class="life">
       <div class="life-label"><span>🌍 World Life</span><span id="lifePct">0%</span></div>
       <div class="life-bar"><div id="lifeFill"></div></div>
@@ -539,7 +626,7 @@
   <div id="help" class="glass"><h3>❓ World Painter 3D Guide <button class="close" data-close="help">✕</button></h3>
     <div class="help-tabs">
       <button class="help-tab active" data-help-tab="howto" type="button">How to Play</button>
-      <button class="help-tab" data-help-tab="changelog" type="button">What's New (v7.2)</button>
+      <button class="help-tab" data-help-tab="changelog" type="button">What's New (v7.3)</button>
     </div>
     <div class="help-pane active" id="helpPaneHowto">
       <p><b>Paint &amp; Grow:</b> Click <b>Starter Island</b> or drag with any brush to sculpt land, mountains, water, forests, villages, flowers, and overhead clouds.</p>
@@ -552,6 +639,14 @@
       </ul>
     </div>
     <div class="help-pane" id="helpPaneChangelog">
+      <p><b>v7.3 Portrait Mode, Deep Ocean Dive Cycles, 5-Era Ships &amp; Faster FPS:</b></p>
+      <ul>
+        <li><b>Clean Portrait Mode on Phones:</b> Top HUD now collapses by default into a compact stats bar with an <b>📊 Info</b> toggle drawer (tap again or tap outside to close), compact 2-row bottom dock, and responsive portrait camera framing so your entire island stays centered and visible.</li>
+        <li><b>Deep Ocean Bathymetry &amp; Natural Dive Cycles:</b> Deepened the outer pelagic basin with richer 4-stop depth tinting; whales, dolphins, sea turtles, and fish schools now cruise deeper underwater and surface periodically to breathe, leap, or spout.</li>
+        <li><b>Rare Surprise Sea Serpent:</b> Greatly reduced sighting frequency with a long randomized cooldown so spotting the deep-water leviathan is a genuine surprise.</li>
+        <li><b>5-Era Evolving Ocean Ships:</b> Passing ships now evolve across all five eras—Primitive Outrigger Canoe, Medieval Caravel, Industrial Twin-Stack Steamship, Modern Container Freighter, and Future Solar-Wing Hydrofoil Cruiser.</li>
+        <li><b>Major Frame Rate Boost:</b> Instanced fish schools and seasonal particles, merged static cloud/house/building/pier geometries, leaner shadow casting, scratch math objects, and dirty-checked HUD updates slash draw calls by over 60%.</li>
+      </ul>
       <p><b>v7.2 Detailed 3D Sea Creatures &amp; Coastal Boat Physics:</b></p>
       <ul>
         <li><b>Reference-Grade 3D Sea Creatures:</b> Upgraded every marine species with smooth <code>LatheGeometry</code> bodies and beveled <code>ExtrudeGeometry</code> fins—<b>Humpback Whales</b> with rostrum tubercles, ventral throat pleats, long scalloped white-tipped pectorals, and deeply notched flukes; <b>Bottlenose Dolphins</b> with melon/rostrum, lateral flank stripe, and falcate dorsal fins; <b>Green Sea Turtles</b> with vertebral/costal carapace scutes, golden marginal rim, and airfoil paddle flippers; <b>Coastal &amp; Reef Fish Schools</b> (silver-blue mackerel, banded orange reef fish, royal-blue/yellow tangs); and a horned <b>Sea Serpent</b> with cheek frills, fanged jaw, slit-pupil eyes, emerald scales, and veined forked tail.</li>
@@ -587,7 +682,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ---------------------------------------------------------------- constants
 const SIZE = 120, GRID = 128, N = GRID + 1, STEP = SIZE / GRID;
-const VOID = -2.6, WATER_LEVEL = 0.05, ISLAND_R = 58.4;
+const VOID = -6.8, WATER_LEVEL = 0.05, ISLAND_R = 58.4;
 const MAX_TREES = 700, MAX_HOUSES = 72, MAX_FLOWERS = 1100, MAX_CLOUDS = 36;
 
 const state = { brush: 'meadow', mode: 'paint', brushSize: 4.5, time: 'morning', lifePercent: 0, muted: false };
@@ -689,7 +784,8 @@ const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.2, 12
 camera.position.set(66, 52, 78);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const isMobileDevice = Math.min(innerWidth, innerHeight) < 760 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || "");
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isMobileDevice ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -702,7 +798,7 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2cc, 2.2);
 sun.position.set(60, 88, 50);
 sun.castShadow = true;
-const sm = innerWidth < 720 ? 1024 : 2048;
+const sm = isMobileDevice ? 1024 : 2048;
 sun.shadow.mapSize.set(sm, sm);
 Object.assign(sun.shadow.camera, { left: -82, right: 82, top: 82, bottom: -82, near: 1, far: 300 });
 sun.shadow.bias = -0.0008;
@@ -1093,6 +1189,108 @@ for (let i = 0; i < 8; i++) {
 }
 
 // ---------------------------------------------------------------- v6.0 Animated Shader Water, Sky Clouds & Terrain Detail
+// === v7.3 Performance Utility: Merge static meshes into 1 vertex-colored BufferGeometry ===
+const __v73MergedMatCache = new Map();
+function __getV73MergedMat(roughness = 0.8, metalness = 0.06, flatShading = true) {
+  const key = roughness.toFixed(2) + '_' + metalness.toFixed(2) + '_' + (flatShading ? 'f' : 's');
+  if (!__v73MergedMatCache.has(key)) {
+    __v73MergedMatCache.set(key, new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness, metalness, flatShading
+    }));
+  }
+  return __v73MergedMatCache.get(key);
+}
+function mergeBufferGeosSimple(geos) {
+  if (!geos.length) return null;
+  let totalVerts = 0;
+  let hasColor = false;
+  for (const g of geos) {
+    totalVerts += g.attributes.position.count;
+    if (g.attributes.color) hasColor = true;
+  }
+  const pos = new Float32Array(totalVerts * 3);
+  const norm = new Float32Array(totalVerts * 3);
+  const col = hasColor ? new Float32Array(totalVerts * 3) : null;
+  let off = 0;
+  for (const g of geos) {
+    const p = g.attributes.position;
+    const n = g.attributes.normal;
+    const c = g.attributes.color;
+    const cnt = p.count;
+    pos.set(p.array, off * 3);
+    if (n) norm.set(n.array, off * 3);
+    if (col) {
+      if (c) col.set(c.array, off * 3);
+      else col.fill(1, off * 3, (off + cnt) * 3);
+    }
+    off += cnt;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+  if (col) out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return out;
+}
+function optimizeStaticGroup(rootGroup, opts = {}) {
+  if (!rootGroup) return rootGroup;
+  const skipSet = opts.skipSet || null;
+  const castShadow = Boolean(opts.castShadow);
+  const receiveShadow = Boolean(opts.receiveShadow);
+  const roughness = opts.roughness ?? 0.8;
+  const metalness = opts.metalness ?? 0.06;
+  const flatShading = opts.flatShading ?? true;
+  rootGroup.updateMatrixWorld(true);
+  const invRoot = new THREE.Matrix4().copy(rootGroup.matrixWorld).invert();
+  const relMat = new THREE.Matrix4();
+  const toRemove = [];
+  const geos = [];
+  const tmpCol = new THREE.Color();
+
+  rootGroup.traverse((o) => {
+    if (o === rootGroup || !o.isMesh || !o.geometry) return;
+    if (skipSet && skipSet.has(o)) return;
+    const mat = o.material;
+    if (!mat || Array.isArray(mat) || mat.transparent || mat.map) return;
+    if (mat.emissive && (mat.emissive.r > 0.02 || mat.emissive.g > 0.02 || mat.emissive.b > 0.02) && (mat.emissiveIntensity ?? 1) > 0.02) return;
+    // Also skip if any ancestor (other than rootGroup) is in skipSet
+    let p = o.parent;
+    while (p && p !== rootGroup) {
+      if (skipSet && skipSet.has(p)) return;
+      p = p.parent;
+    }
+    let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    relMat.multiplyMatrices(invRoot, o.matrixWorld);
+    g.applyMatrix4(relMat);
+    if (!g.attributes.normal) g.computeVertexNormals();
+    const cnt = g.attributes.position.count;
+    const colors = new Float32Array(cnt * 3);
+    tmpCol.copy(mat.color || new THREE.Color(0xffffff));
+    for (let i = 0; i < cnt; i++) {
+      colors[i * 3] = tmpCol.r;
+      colors[i * 3 + 1] = tmpCol.g;
+      colors[i * 3 + 2] = tmpCol.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geos.push(g);
+    toRemove.push(o);
+  });
+
+  if (geos.length < 2) {
+    for (const g of geos) g.dispose();
+    return rootGroup;
+  }
+  const mergedGeo = mergeBufferGeosSimple(geos);
+  for (const g of geos) g.dispose();
+  for (const o of toRemove) {
+    if (o.parent) o.parent.remove(o);
+  }
+  const mergedMesh = new THREE.Mesh(mergedGeo, __getV73MergedMat(roughness, metalness, flatShading));
+  mergedMesh.castShadow = castShadow;
+  mergedMesh.receiveShadow = receiveShadow;
+  rootGroup.add(mergedMesh);
+  return rootGroup;
+}
+
 function createV6WaterSky(THREE, ctx) {
   const WN = 84;
   const geometry = new THREE.PlaneGeometry(ctx.SIZE, ctx.SIZE, WN - 1, WN - 1);
@@ -1148,12 +1346,13 @@ function createV6WaterSky(THREE, ctx) {
     'void main() {',
     '  if (vWaterMask < 0.03 || vDepth < -0.06) discard;',
     '  float edgeAlpha = smoothstep(0.03, 0.28, vWaterMask) * smoothstep(-0.05, 0.16, vDepth);',
-    '  float alpha = clamp(edgeAlpha * 0.88, 0.0, 0.92);',
-    '  vec3 shallowDay = vec3(0.32, 0.87, 0.91);',
-    '  vec3 midDay     = vec3(0.11, 0.56, 0.82);',
-    '  vec3 deepDay    = vec3(0.05, 0.31, 0.58);',
-    '  float dNorm = clamp(vDepth / 1.1, 0.0, 1.0);',
-    '  vec3 waterCol = dNorm < 0.45 ? mix(shallowDay, midDay, dNorm / 0.45) : mix(midDay, deepDay, (dNorm - 0.45) / 0.55);',
+    '  float dNorm = clamp(vDepth / 5.2, 0.0, 1.0);',
+    '  float alpha = clamp(edgeAlpha * mix(0.64, 0.93, pow(dNorm, 0.65)), 0.0, 0.94);',
+    '  vec3 shallowDay = vec3(0.30, 0.88, 0.90);',
+    '  vec3 midDay     = vec3(0.10, 0.55, 0.82);',
+    '  vec3 deepDay    = vec3(0.04, 0.26, 0.54);',
+    '  vec3 abyssDay   = vec3(0.02, 0.13, 0.33);',
+    '  vec3 waterCol = dNorm < 0.24 ? mix(shallowDay, midDay, dNorm / 0.24) : (dNorm < 0.62 ? mix(midDay, deepDay, (dNorm - 0.24) / 0.38) : mix(deepDay, abyssDay, (dNorm - 0.62) / 0.38));',
     '  waterCol = mix(waterCol, waterCol * 0.65 + uWaterTint * 0.45, 0.42);',
     '  float caust = pow(max(0.0, sin(vWorldPos.x * 1.9 + uTime * 1.4) * sin(vWorldPos.z * 2.1 - uTime * 1.2) + cos((vWorldPos.x + vWorldPos.z) * 1.5 + uTime * 1.7)) * 0.5, 2.0);',
     '  waterCol += vec3(0.22, 0.42, 0.45) * caust * (1.0 - dNorm) * (1.0 - uNightFactor * 0.7) * 0.32;',
@@ -1224,7 +1423,7 @@ function createV6WaterSky(THREE, ctx) {
     g.translate(cx, 0, cz);
     const n = g.attributes.position.count;
     const wm = new Float32Array(n).fill(1.0);
-    const dp = new Float32Array(n).fill(1.68);
+    const dp = new Float32Array(n).fill(5.45);
     g.setAttribute('aWaterMask', new THREE.BufferAttribute(wm, 1));
     g.setAttribute('aDepth', new THREE.BufferAttribute(dp, 1));
     const m = new THREE.Mesh(g, waterMaterial);
@@ -1241,10 +1440,10 @@ function createV6WaterSky(THREE, ctx) {
   // Deep seabed backdrop beneath the ocean skirt so shallow angles never show sky under water
   const seaFloor = new THREE.Mesh(
     new THREE.PlaneGeometry(OUTER * 2, OUTER * 2),
-    new THREE.MeshBasicMaterial({ color: 0x0a3d6b, depthWrite: true })
+    new THREE.MeshBasicMaterial({ color: 0x041a33, depthWrite: true })
   );
   seaFloor.rotation.x = -Math.PI / 2;
-  seaFloor.position.y = -2.45;
+  seaFloor.position.y = -6.5;
   ctx.scene.add(seaFloor);
 
   function syncMask() {
@@ -1281,20 +1480,31 @@ function createV6WaterSky(THREE, ctx) {
   grad.addColorStop(1, 'rgba(18, 34, 62, 0.0)');
   sctx.fillStyle = grad; sctx.fillRect(0, 0, 128, 128);
   const sharedShadowTex = new THREE.CanvasTexture(shadowCanvas);
-  const sharedPuffGeo = new THREE.IcosahedronGeometry(1, 2);
-  const sharedShadowGeo = new THREE.CircleGeometry(3.8, 24);
+  const sharedPuffGeo = new THREE.IcosahedronGeometry(1, 1);
+  const sharedMergedCloudGeo = (() => {
+    const puffs = [[0,0.1,0,1.65,0.72],[1.45,-0.15,0.25,1.2,0.68],[-1.45,-0.2,0.15,1.15,0.68],[0.6,0.55,-0.3,1.1,0.74],[-0.65,0.48,0.35,1.0,0.74],[2.35,-0.35,-0.15,0.8,0.64],[-2.35,-0.4,0.0,0.75,0.64]];
+    const parts = [];
+    const m4 = new THREE.Matrix4();
+    const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3();
+    for (const [px, py, pz, r, sy] of puffs) {
+      const g = sharedPuffGeo.index ? sharedPuffGeo.toNonIndexed() : sharedPuffGeo.clone();
+      pos.set(px, py, pz); scl.set(r, r * sy, r * 0.92);
+      m4.compose(pos, quat, scl);
+      g.applyMatrix4(m4);
+      parts.push(g);
+    }
+    const merged = mergeBufferGeosSimple(parts);
+    for (const g of parts) g.dispose();
+    return merged;
+  })();
+  const sharedShadowGeo = new THREE.CircleGeometry(3.8, 16);
   sharedShadowGeo.rotateX(-Math.PI / 2);
 
   function createCloud(scale = 1, tint = 0xffffff) {
     const group = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.94, metalness: 0.0, flatShading: false, transparent: true, opacity: 0.93 });
-    const puffs = [[0,0.1,0,1.65,0.72],[1.45,-0.15,0.25,1.2,0.68],[-1.45,-0.2,0.15,1.15,0.68],[0.6,0.55,-0.3,1.1,0.74],[-0.65,0.48,0.35,1.0,0.74],[2.35,-0.35,-0.15,0.8,0.64],[-2.35,-0.4,0.0,0.75,0.64]];
-    for (const [px, py, pz, r, sy] of puffs) {
-      const m = new THREE.Mesh(sharedPuffGeo, mat);
-      m.position.set(px, py, pz);
-      m.scale.set(r, r * sy, r * 0.92);
-      group.add(m);
-    }
+    const cloudMesh = new THREE.Mesh(sharedMergedCloudGeo, mat);
+    group.add(cloudMesh);
     const shadowMat = new THREE.MeshBasicMaterial({ map: sharedShadowTex, transparent: true, opacity: 0.16, depthWrite: false });
     const shadowMesh = new THREE.Mesh(sharedShadowGeo, shadowMat);
     shadowMesh.renderOrder = 1;
@@ -1491,7 +1701,7 @@ function createHouse(d, animate) {
   glow.scale.set(1.8, 1.8, 1); glow.position.copy(lamp.position); g.add(glow); lanternSprites.push(glow);
   // smoke anchor
   g.userData.chimney = new THREE.Vector3(0.6, 3.1, -0.3);
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  optimizeStaticGroup(g, { castShadow: true, receiveShadow: true, roughness: 0.82, flatShading: true });
   g.position.set(d.x, d.y, d.z); g.rotation.y = d.rot;
   const base = d.scale;
   g.userData.grow = animate ? 0 : 1;
@@ -1771,7 +1981,7 @@ function fillOceanBase() {
     for (let ix = 0; ix < N; ix++) {
       const i = idx(ix, iz);
       const x = vx(ix), z = vz(iz);
-      const bed = -1.55 + noise(x * 0.08, z * 0.08) * 0.35;
+      const bed = -5.25 + noise(x * 0.07, z * 0.07) * 0.55;
       target[i] = bed;
       current[i] = bed;
       waterMask[i] = 1.0;
@@ -1810,19 +2020,21 @@ function starterIsland(opts = {}) {
       const bayDip = Math.exp(-Math.pow(ang - 1.25, 2) / 0.16) * 8.5;
       const coastR = clamp(36.5 + cove - bayDip, 24, 43.5);
 
-      // Guarantee outer perimeter cells are strictly ocean water
+      // Guarantee outer perimeter cells are deep pelagic ocean
       const edgeDist = Math.min(ix, GRID - ix, iz, GRID - iz);
-      if (edgeDist <= 8 || r >= 47.5) {
-        const bed = -1.65 + noise(x * 0.07, z * 0.07) * 0.25;
+      if (edgeDist <= 8 || r >= 52.0) {
+        const bed = -5.45 + noise(x * 0.07, z * 0.07) * 0.45;
         target[idx(ix, iz)] = bed;
         waterMask[idx(ix, iz)] = 1.0;
         continue;
       }
 
       const norm = r / coastR;
-      if (norm < 1.18) {
-        // Smooth coastal slope from ocean floor -> sandy shallows -> beach -> fertile plains
+      if (norm < 1.45) {
+        // Smooth coastal shelf -> sandy shallows -> beach -> fertile plains, dropping into deep pelagic basin outside shelf
         const landMask = smoothstep((1.14 - norm) / 0.34);
+        const shelfDrop = smoothstep((norm - 1.04) / 0.36);
+        const deepBed = lerp(-1.55, -5.35, shelfDrop) + noise(x * 0.08, z * 0.08) * 0.3;
         const plainsH = 0.88 + noise(x * 0.11, z * 0.11) * 0.45 + noise(x * 0.25, z * 0.25) * 0.18;
         // Rolling hills + scenic central-northern mountain ridge for quarrying & mining
         const dPeak1 = Math.hypot(x + 11, z + 13);
@@ -1834,7 +2046,7 @@ function starterIsland(opts = {}) {
           Math.exp(-(dPeak3 * dPeak3) / 110) * 3.4 +
           Math.abs(noise(x * 0.18 + 7, z * 0.18 + 3)) * 1.1 * Math.exp(-(Math.hypot(x, z + 11) ** 2) / 220);
 
-        let h = lerp(-1.55, plainsH + ridge * smoothstep((0.88 - norm) / 0.35), landMask);
+        let h = lerp(deepBed, plainsH + ridge * smoothstep((0.88 - norm) / 0.35), landMask);
 
         // Highland freshwater spring pond feeding the fertile plains (gives freshwater farming bonus)
         const dPond = Math.hypot(x - 11, z - 2);
@@ -2244,14 +2456,29 @@ controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, R
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
-window.addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.fov = innerWidth < 600 ? 62 : 50;
-  if (innerWidth < 600 && !window.__wpCamInit) { camera.position.set(82, 68, 98); window.__wpCamInit = true; }
+function applyResponsiveCamera(forcePos = false) {
+  const aspect = innerWidth / Math.max(1, innerHeight);
+  const isPortrait = aspect < 0.85;
+  camera.aspect = aspect;
+  camera.fov = isPortrait ? 58 : 50;
+  if (forcePos || window.__wpLastPortrait !== isPortrait) {
+    window.__wpLastPortrait = isPortrait;
+    if (isPortrait) {
+      camera.position.set(96, 84, 118);
+      controls.target.set(0, 0, 2);
+    } else if (forcePos) {
+      camera.position.set(66, 52, 78);
+      controls.target.set(0, 0, 0);
+    }
+    controls.update();
+  }
   camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', () => {
+  applyResponsiveCamera(false);
   renderer.setSize(innerWidth, innerHeight);
 });
-if (innerWidth < 600) { camera.fov = 62; camera.position.set(82, 68, 98); camera.updateProjectionMatrix(); window.__wpCamInit = true; }
+applyResponsiveCamera(true);
 
 
 // ---------------------------------------------------------------- v2.0 Living World Simulation
@@ -2501,8 +2728,13 @@ function initV2(ctx) {
     const hs = getHouses();
     if (!hs.length) return;
     hideV1Houses(true);
+    const __skipEra = new Set();
     for (let i = 0; i < hs.length; i++) {
-      eraGroup.add(createEraBuilding(hs[i], era, true));
+      const eb = createEraBuilding(hs[i], era, true);
+      for (const wb of windmillBlades) __skipEra.add(wb);
+      for (const cf of campfires) { if (cf.flame) __skipEra.add(cf.flame); if (cf.light) __skipEra.add(cf.light); }
+      optimizeStaticGroup(eb, { skipSet: __skipEra, castShadow: true, receiveShadow: true, roughness: 0.78, flatShading: true });
+      eraGroup.add(eb);
     }
     addVillageAccents(era);
   }
@@ -4389,6 +4621,10 @@ function createV3VehiclesAgents(THREE, ctx) {
         skinColor: SKIN_TONES[Math.floor(Math.random() * SKIN_TONES.length)],
         outfitColor: OUTFIT_TONES[Math.floor(Math.random() * OUTFIT_TONES.length)],
       });
+      const __skipH = new Set();
+      if (this.mesh.userData) { for (const v of Object.values(this.mesh.userData)) if (v && v.isObject3D) __skipH.add(v); }
+      optimizeStaticGroup(this.mesh, { skipSet: __skipH, castShadow: false, receiveShadow: false, roughness: 0.78, flatShading: true });
+      this.mesh.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
       this.mesh.position.set(this.x, this.y, this.z);
       agentGroup.add(this.mesh);
       this.pickTarget();
@@ -4475,6 +4711,10 @@ function createV3VehiclesAgents(THREE, ctx) {
       this.phase = Math.random() * Math.PI * 2;
       this.idleClock = Math.random() * 10;
       this.mesh = models.buildAnimal(type);
+      const __skipH = new Set();
+      if (this.mesh.userData) { for (const v of Object.values(this.mesh.userData)) if (v && v.isObject3D) __skipH.add(v); }
+      optimizeStaticGroup(this.mesh, { skipSet: __skipH, castShadow: false, receiveShadow: false, roughness: 0.78, flatShading: true });
+      this.mesh.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
       this.mesh.position.set(this.x, this.y, this.z);
       agentGroup.add(this.mesh);
     }
@@ -7344,22 +7584,31 @@ function createV6Seasons(THREE, ctx) {
   let current = 'spring';
   let lastApplied = '';
 
-  // Seasonal atmospheric particle pool (90 lightweight flakes/petals/leaves/fireflies)
+  // Seasonal atmospheric particle pool (v7.3: 1 InstancedMesh instead of 90 individual meshes!)
   const COUNT = 90;
   const pGroup = new THREE.Group();
   pGroup.name = 'v6SeasonParticles';
   ctx.scene.add(pGroup);
   const pGeo = new THREE.IcosahedronGeometry(0.18, 0);
+  const pInstMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78, depthWrite: false });
+  const pInstMesh = new THREE.InstancedMesh(pGeo, pInstMat, COUNT);
+  pInstMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  pInstMesh.frustumCulled = false;
+  pGroup.add(pInstMesh);
+  const pScratchM4 = new THREE.Matrix4();
+  const pScratchPos = new THREE.Vector3();
+  const pScratchQuat = new THREE.Quaternion();
+  const pScratchEuler = new THREE.Euler();
+  const pScratchScl = new THREE.Vector3(1, 1, 1);
+  const pScratchCol = new THREE.Color();
+  let pBaseScale = 1;
   const particles = [];
   for (let i = 0; i < COUNT; i++) {
-    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78, depthWrite: false });
-    const m = new THREE.Mesh(pGeo, mat);
-    pGroup.add(m);
     particles.push({
-      mesh: m, mat,
       x: (Math.random() - 0.5) * 96,
       y: 2 + Math.random() * 26,
       z: (Math.random() - 0.5) * 96,
+      rx: 0, ry: 0,
       ph: Math.random() * Math.PI * 2,
       spd: 0.75 + Math.random() * 0.65,
       rotSpd: (Math.random() - 0.5) * 3.5
@@ -7411,12 +7660,13 @@ function createV6Seasons(THREE, ctx) {
       if (ctx.leafMeshes[2] && ctx.leafMeshes[2].instanceColor) ctx.leafMeshes[2].instanceColor.needsUpdate = true;
     }
 
-    // Update seasonal particle colors & sizes
+    // Update seasonal particle colors & sizes (InstancedMesh)
+    pBaseScale = def.particleSize / 0.18;
     for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.mat.color.set(def.particleColor[i % def.particleColor.length]);
-      p.mesh.scale.setScalar(def.particleSize / 0.18);
+      pScratchCol.set(def.particleColor[i % def.particleColor.length]);
+      pInstMesh.setColorAt(i, pScratchCol);
     }
+    if (pInstMesh.instanceColor) pInstMesh.instanceColor.needsUpdate = true;
 
     lastApplied = seasonName;
   }
@@ -7457,21 +7707,27 @@ function createV6Seasons(THREE, ctx) {
 
     const isSummer = current === 'summer';
     const baseOp = isSummer ? (nightFactor > 0.35 ? 0.85 : 0.32) : (current === 'winter' ? 0.88 : 0.78);
+    pInstMat.opacity = baseOp * (0.78 + 0.22 * Math.sin(elapsed * 2.1));
+    pScratchScl.setScalar(pBaseScale);
 
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       p.y -= def.fallSpeed * p.spd * safeDt;
       p.x += (Math.sin(elapsed * 0.9 + p.ph) * def.drift + 0.45) * safeDt;
       p.z += Math.cos(elapsed * 0.7 + p.ph) * def.drift * 0.65 * safeDt;
-      p.mesh.rotation.x += p.rotSpd * safeDt;
-      p.mesh.rotation.y += p.rotSpd * 0.8 * safeDt;
+      p.rx += p.rotSpd * safeDt;
+      p.ry += p.rotSpd * 0.8 * safeDt;
       if (p.y < 0.4) { p.y = 24 + Math.random() * 6; p.x = (Math.random() - 0.5) * 92; p.z = (Math.random() - 0.5) * 92; }
       if (p.y > 30) { p.y = 1.5 + Math.random() * 4; p.x = (Math.random() - 0.5) * 86; p.z = (Math.random() - 0.5) * 86; }
       if (p.x > 52) p.x = -52;
       if (p.x < -52) p.x = 52;
-      p.mesh.position.set(p.x, p.y, p.z);
-      p.mat.opacity = baseOp * (0.65 + 0.35 * Math.sin(elapsed * 2.5 + p.ph));
+      pScratchPos.set(p.x, p.y, p.z);
+      pScratchEuler.set(p.rx, p.ry, 0);
+      pScratchQuat.setFromEuler(pScratchEuler);
+      pScratchM4.compose(pScratchPos, pScratchQuat, pScratchScl);
+      pInstMesh.setMatrixAt(i, pScratchM4);
     }
+    pInstMesh.instanceMatrix.needsUpdate = true;
   }
 
   function getState() {
@@ -7601,12 +7857,22 @@ if (conserveBtn) {
   });
 }
 if (detailsToggleBtn) {
-  detailsToggleBtn.addEventListener('click', () => {
+  detailsToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
     const civHud = document.getElementById('civHud');
     if (!civHud) return;
     const open = civHud.classList.toggle('drawer-open');
     detailsToggleBtn.classList.toggle('active', open);
   });
+  const __closeDrawerOnOutside = (e) => {
+    const civHud = document.getElementById('civHud');
+    if (!civHud || !civHud.classList.contains('drawer-open')) return;
+    if (civHud.contains(e.target) || detailsToggleBtn.contains(e.target)) return;
+    civHud.classList.remove('drawer-open');
+    detailsToggleBtn.classList.remove('active');
+  };
+  document.addEventListener('pointerdown', __closeDrawerOnOutside, true);
+  document.addEventListener('mousedown', __closeDrawerOnOutside, true);
 }
 
 const stOreEl = document.getElementById('stOre');
@@ -7844,10 +8110,27 @@ function createV7MarineAndFishing(THREE, ctx) {
     { body: 0x1d4ed8, accent: 0xfde047, tail: 0xfacc15, metalness: 0.28, roughness: 0.28 },
   ];
 
+  const FISH_TOTAL = 56;
+  const fishBodyInstMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.28, metalness: 0.32, flatShading: false });
+  const fishAccentInstMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.24, metalness: 0.36, flatShading: false });
+  const fishTailInstMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.26, metalness: 0.32, flatShading: false });
+  const fishBodyInst = new THREE.InstancedMesh(fishBodyGeo, fishBodyInstMat, FISH_TOTAL);
+  const fishAccentInst = new THREE.InstancedMesh(fishAccentGeo, fishAccentInstMat, FISH_TOTAL);
+  const fishTailInst = new THREE.InstancedMesh(fishForkTailGeo, fishTailInstMat, FISH_TOTAL);
+  fishBodyInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  fishAccentInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  fishTailInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  fishBodyInst.frustumCulled = fishAccentInst.frustumCulled = fishTailInst.frustumCulled = false;
+  group.add(fishBodyInst, fishAccentInst, fishTailInst);
+  const __fM4 = new THREE.Matrix4(), __fTailM4 = new THREE.Matrix4(), __fOffM4 = new THREE.Matrix4();
+  const __fPos = new THREE.Vector3(), __fQuat = new THREE.Quaternion(), __fEuler = new THREE.Euler(), __fScl = new THREE.Vector3(), __fCol = new THREE.Color();
+  const __fZeroM4 = new THREE.Matrix4().makeScale(0, 0, 0);
+
   function buildFishSchools() {
     for (const s of fishSchools) if (s.group.parent) group.remove(s.group);
     fishSchools.length = 0;
     const count = 8;
+    let instIdx = 0;
     for (let i = 0; i < count; i++) {
       const ang = (i / count) * Math.PI * 2 + 0.32;
       let r = 34;
@@ -7865,43 +8148,38 @@ function createV7MarineAndFishing(THREE, ctx) {
       group.add(sg);
 
       const shimmerMat = new THREE.MeshBasicMaterial({
-        color: i % 3 === 1 ? 0xffe4b5 : 0x8ef3ff, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false
+        color: i % 3 === 1 ? 0xffe4b5 : 0x8ef3ff, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false
       });
       const shimmer = new THREE.Mesh(fishShimmerGeo, shimmerMat);
       shimmer.position.y = 0.03;
       sg.add(shimmer);
 
       const sp = FISH_SPECIES[i % FISH_SPECIES.length];
-      const bodyMat = M(sp.body, { roughness: sp.roughness, metalness: sp.metalness });
-      const accentMat = M(sp.accent, { roughness: 0.22, metalness: 0.38 });
-      const tailMat = M(sp.tail, { roughness: 0.26, metalness: 0.32 });
-
       const fishes = [];
       const fishPerSchool = 7;
       for (let j = 0; j < fishPerSchool; j++) {
-        const fg = new THREE.Group();
-        const body = new THREE.Mesh(fishBodyGeo, bodyMat);
-        const accent = new THREE.Mesh(fishAccentGeo, accentMat);
-        const eyes = new THREE.Mesh(fishEyeGeo, marineEyeMat);
-        const tailPivot = new THREE.Group();
-        tailPivot.position.set(0, 0, -0.40);
-        const tail = new THREE.Mesh(fishForkTailGeo, tailMat);
-        tailPivot.add(tail);
-        fg.add(body, accent, eyes, tailPivot);
-        fg.scale.setScalar(1.25 + (j % 3) * 0.16);
-        sg.add(fg);
+        const slot = instIdx++;
+        __fCol.set(sp.body); fishBodyInst.setColorAt(slot, __fCol);
+        __fCol.set(sp.accent); fishAccentInst.setColorAt(slot, __fCol);
+        __fCol.set(sp.tail); fishTailInst.setColorAt(slot, __fCol);
         fishes.push({
-          mesh: fg,
-          tailPivot,
+          slot,
+          scale: 1.25 + (j % 3) * 0.16,
           angle: (j / fishPerSchool) * Math.PI * 2,
           orbitR: 0.9 + (j % 3) * 0.65,
           speed: 1.5 + (j % 4) * 0.34,
-          yBase: -0.14 - (j % 3) * 0.10,
+          yBase: -0.22 - (j % 3) * 0.14,
           phase: j * 1.15,
         });
       }
-      fishSchools.push({ id: i, group: sg, shimmer, fishes, homeX, homeZ, x: homeX, z: homeZ, driftPhase: i * 1.7, ang, r, speciesIdx: i % FISH_SPECIES.length });
+      fishSchools.push({
+        id: i, group: sg, shimmer, fishes, homeX, homeZ, x: homeX, z: homeZ,
+        driftPhase: i * 1.7, depthPhase: i * 0.95, ang, r, speciesIdx: i % FISH_SPECIES.length
+      });
     }
+    if (fishBodyInst.instanceColor) fishBodyInst.instanceColor.needsUpdate = true;
+    if (fishAccentInst.instanceColor) fishAccentInst.instanceColor.needsUpdate = true;
+    if (fishTailInst.instanceColor) fishTailInst.instanceColor.needsUpdate = true;
   }
 
   // ---- 2. BOTTLENOSE DOLPHINS ----
@@ -8506,106 +8784,236 @@ function createV7MarineAndFishing(THREE, ctx) {
   const seaMonster = {
     mesh: createSeaMonsterMesh(),
     active: false,
-    timer: 26,
+    timer: rand(260, 440),
     elapsed: 0,
-    duration: 28,
-    orbitR: 56,
+    duration: 24,
+    orbitR: 64,
     startAngle: 0,
-    arcSpan: 1.35,
+    arcSpan: 1.25,
     wakeAcc: 0,
   };
 
   function triggerSeaMonster(silent = false, angleOverride) {
     seaMonster.active = true;
     seaMonster.elapsed = 0;
-    seaMonster.duration = 28;
-    seaMonster.orbitR = 56;
+    seaMonster.duration = 24;
+    seaMonster.orbitR = 64;
     seaMonster.startAngle = typeof angleOverride === 'number' ? angleOverride : rand(0, Math.PI * 2);
-    seaMonster.arcSpan = rand(1.15, 1.65) * (Math.random() < 0.5 ? 1 : -1);
+    seaMonster.arcSpan = rand(1.1, 1.5) * (Math.random() < 0.5 ? 1 : -1);
     seaMonster.mesh.visible = true;
     marineState.seaMonsterActive = true;
     if (!silent && ctx.toast) {
-      ctx.toast('🐉 Sea Serpent Sighted!', 'An emerald leviathan is gliding past the outer coast');
+      ctx.toast('🐉 Rare Sea Serpent Sighted!', 'An emerald leviathan surfaced from the abyss!');
     }
   }
 
-  // ---- 6. OCCASIONAL PASSING OCEAN SHIP ----
+  // ---- 6. OCCASIONAL PASSING OCEAN SHIP (v7.3: Distinct 3D vessel for all 5 Eras!) ----
   function buildPassingShipMesh(era) {
+    const tier = clamp(Math.floor(era || 0), 0, 4);
     const g = new THREE.Group();
     const lightMats = [];
-    if (era <= 1) {
+    let radarMast = null;
+    let wakeColor = 0xeef9ff;
+    let hasSmoke = false;
+    let smokeOffsets = [];
+
+    if (tier === 0) {
+      // ERA 0 (Primitive): Outrigger dugout canoe / woven reed raft with lashed triangular lug sail & prow torch
+      const logMat = M(0x7c4d2b, { roughness: 0.88 });
+      const reedMat = M(0xc8a96e, { roughness: 0.85 });
+      const sailMat = M(0xf0dfc0, { roughness: 0.82, side: THREE.DoubleSide });
+      const ropeMat = M(0x5a3a1e, { roughness: 0.9 });
+      const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.55, 5.4, 8), logMat);
+      hull.rotation.x = Math.PI / 2; hull.scale.set(1.15, 0.72, 1.0); hull.position.y = 0.25;
+      const bow = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.8, 7), logMat);
+      bow.rotation.x = Math.PI / 2; bow.scale.set(1.08, 0.72, 1.0); bow.position.set(0, 0.25, 3.35);
+      const stern = new THREE.Mesh(new THREE.ConeGeometry(0.60, 1.4, 7), logMat);
+      stern.rotation.x = -Math.PI / 2; stern.scale.set(1.05, 0.72, 1.0); stern.position.set(0, 0.25, -3.15);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.16, 2.8), reedMat);
+      deck.position.set(0.35, 0.58, -0.2);
+      // Outrigger beams & pontoon float
+      for (const bz of [-1.0, 0.85]) {
+        const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.5, 6), ropeMat);
+        beam.rotation.z = Math.PI / 2; beam.position.set(1.15, 0.55, bz);
+        g.add(beam);
+      }
+      const ama = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.22, 4.4, 7), logMat);
+      ama.rotation.x = Math.PI / 2; ama.position.set(2.35, 0.18, -0.1);
+      // Angled bamboo mast + woven triangular crab-claw / lug sail
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 4.2, 6), ropeMat);
+      mast.position.set(0, 2.4, 0.45); mast.rotation.x = -0.12;
+      const sailShape = new THREE.Shape();
+      sailShape.moveTo(0, 0); sailShape.lineTo(2.4, 0.65); sailShape.lineTo(0.2, 3.45); sailShape.closePath();
+      const sail = new THREE.Mesh(new THREE.ExtrudeGeometry(sailShape, { depth: 0.08, bevelEnabled: false }), sailMat);
+      sail.position.set(-1.1, 1.0, 0.55); sail.rotation.y = 0.25;
+      // Warm prow torch / lantern glow
+      const torchPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.2, 5), ropeMat);
+      torchPole.position.set(0, 0.95, 2.85);
+      const torchMat = M(0xffbe55, { emissive: 0xff7b1c, emissiveIntensity: 0.75 });
+      lightMats.push(torchMat);
+      const torchFlame = new THREE.Mesh(new THREE.SphereGeometry(0.26, 7, 6), torchMat);
+      torchFlame.position.set(0, 1.62, 2.85);
+      g.add(hull, bow, stern, deck, ama, mast, sail, torchPole, torchFlame);
+    } else if (tier === 1) {
+      // ERA 1 (Village / Medieval): Multi-masted wooden caravel/galleon with billowing square sails, bowsprit, crow's nest & pennant
       const hullMat = M(0x6b3e26, { roughness: 0.78 });
-      const trimMat = M(0xc69652, { roughness: 0.65 });
-      const sailMat = M(0xfff6e0, { roughness: 0.7, side: THREE.DoubleSide });
-      const hull = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.25, 6.2), hullMat);
-      hull.position.y = 0.45;
-      const bow = new THREE.Mesh(new THREE.ConeGeometry(1.18, 2.2, 4), hullMat);
-      bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4;
-      bow.position.set(0, 0.55, 4.15);
-      const stern = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.15, 1.8), trimMat);
-      stern.position.set(0, 1.45, -2.3);
-      g.add(hull, bow, stern);
-      const mastZ = [1.4, -0.5, -2.0];
-      const mastH = [4.6, 5.4, 3.6];
+      const trimMat = M(0xc89a54, { roughness: 0.65 });
+      const sailMat = M(0xfff7e4, { roughness: 0.7, side: THREE.DoubleSide });
+      const pennantMat = M(0xd63b2f, { roughness: 0.6, side: THREE.DoubleSide });
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.35, 6.4), hullMat);
+      hull.position.y = 0.5;
+      const bow = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.3, 4), hullMat);
+      bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.position.set(0, 0.6, 4.3);
+      const bowsprit = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.11, 2.6, 6), trimMat);
+      bowsprit.rotation.x = Math.PI / 2 - 0.35; bowsprit.position.set(0, 1.45, 5.2);
+      const forecastle = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.65, 1.4), trimMat);
+      forecastle.position.set(0, 1.35, 2.4);
+      const sterncastle = new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.35, 2.1), trimMat);
+      sterncastle.position.set(0, 1.65, -2.35);
+      g.add(hull, bow, bowsprit, forecastle, sterncastle);
+      const mastZ = [1.5, -0.35, -2.1];
+      const mastH = [4.9, 6.0, 3.9];
       for (let i = 0; i < 3; i++) {
-        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, mastH[i], 6), trimMat);
-        mast.position.set(0, 0.9 + mastH[i] * 0.5, mastZ[i]);
-        const sail = new THREE.Mesh(new THREE.BoxGeometry(2.7 - i * 0.35, mastH[i] * 0.56, 0.12), sailMat);
-        sail.position.set(0, 1.35 + mastH[i] * 0.48, mastZ[i] + 0.15);
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, mastH[i], 6), trimMat);
+        mast.position.set(0, 0.95 + mastH[i] * 0.5, mastZ[i]);
+        // Billowing curved square sail
+        const sail = new THREE.Mesh(new THREE.CylinderGeometry(1.45 - i * 0.2, 1.45 - i * 0.2, mastH[i] * 0.55, 8, 1, true, -0.95, 1.9), sailMat);
+        sail.position.set(0, 1.45 + mastH[i] * 0.45, mastZ[i] - 0.85);
         g.add(mast, sail);
       }
-      const lanternMat = M(0xffd27d, { emissive: 0xffb347, emissiveIntensity: 0.35 });
+      // Crow's nest on main mast + fluttering crimson pennant
+      const nest = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.36, 0.42, 8), trimMat);
+      nest.position.set(0, 5.65, -0.35);
+      const pennant = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.38, 1.65), pennantMat);
+      pennant.position.set(0, 6.75, -1.15);
+      const lanternMat = M(0xffd27d, { emissive: 0xffb347, emissiveIntensity: 0.45 });
       lightMats.push(lanternMat);
-      const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.24, 6, 6), lanternMat);
-      lantern.position.set(0, 2.25, -3.25);
-      g.add(lantern);
-      g.userData = { eraTier: 0, lightMats, hasSmoke: false };
-    } else if (era === 2) {
-      const hullMat = M(0x3a434d, { roughness: 0.65, metalness: 0.35 });
-      const redMat = M(0xa93226, { roughness: 0.7 });
-      const cabinMat = M(0xeef2f6, { roughness: 0.6 });
-      const hull = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.3, 7.6), hullMat);
-      hull.position.y = 0.52;
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.66, 0.32, 7.65), redMat);
-      stripe.position.y = 0.18;
-      const bow = new THREE.Mesh(new THREE.ConeGeometry(1.32, 2.3, 4), hullMat);
-      bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4;
-      bow.position.set(0, 0.58, 4.9);
-      const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.35, 3.6), cabinMat);
-      cabin.position.set(0, 1.75, -0.4);
-      const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 2.2, 10), redMat);
-      stack.position.set(0, 3.15, -0.6);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.4, 10), hullMat);
-      cap.position.set(0, 4.1, -0.6);
-      const winMat = M(0xffe699, { emissive: 0xffd166, emissiveIntensity: 0.35 });
+      const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.26, 6, 6), lanternMat);
+      lantern.position.set(0, 2.55, -3.5);
+      g.add(nest, pennant, lantern);
+    } else if (tier === 2) {
+      // ERA 2 (Industrial): Ironclad / steel steamship with twin red-and-black smokestacks & brass-trimmed bridge
+      const hullMat = M(0x2f3842, { roughness: 0.62, metalness: 0.42 });
+      const redMat = M(0xb83227, { roughness: 0.68 });
+      const blackMat = M(0x1b1f24, { roughness: 0.72, metalness: 0.3 });
+      const cabinMat = M(0xeef2f6, { roughness: 0.58 });
+      const brassMat = M(0xd4a438, { roughness: 0.32, metalness: 0.75 });
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(2.75, 1.4, 8.0), hullMat);
+      hull.position.y = 0.55;
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.82, 0.36, 8.08), redMat);
+      stripe.position.y = 0.16;
+      const bow = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.5, 4), hullMat);
+      bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.position.set(0, 0.6, 5.2);
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.45, 4.2), cabinMat);
+      cabin.position.set(0, 1.85, -0.35);
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.62, 1.25), brassMat);
+      bridge.position.set(0, 2.82, 1.05);
+      // Twin red-and-black smokestacks
+      for (const sz of [0.15, -1.35]) {
+        const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 2.55, 10), redMat);
+        stack.position.set(0, 3.35, sz);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.52, 10), blackMat);
+        band.position.set(0, 4.35, sz);
+        g.add(stack, band);
+      }
+      const winMat = M(0xffe699, { emissive: 0xffc845, emissiveIntensity: 0.45 });
       lightMats.push(winMat);
-      const win = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.35, 2.6), winMat);
-      win.position.set(0, 1.9, -0.35);
-      g.add(hull, stripe, bow, cabin, stack, cap, win);
-      g.userData = { eraTier: 1, lightMats, hasSmoke: true };
+      const win = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.34, 3.4), winMat);
+      win.position.set(0, 2.0, -0.35);
+      g.add(hull, stripe, bow, cabin, bridge, win);
+      hasSmoke = true;
+      smokeOffsets = [0.15, -1.35];
+    } else if (tier === 3) {
+      // ERA 3 (Modern): Ocean container ship with red lower hull, dark-blue upper hull, tall white aft bridge + radar & colorful stacked containers
+      const lowerHullMat = M(0xb92b27, { roughness: 0.55, metalness: 0.28 });
+      const upperHullMat = M(0x16325b, { roughness: 0.45, metalness: 0.35 });
+      const whiteMat = M(0xf6f9fc, { roughness: 0.4, metalness: 0.18 });
+      const deckMat = M(0x475569, { roughness: 0.7 });
+      const lowerHull = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.65, 9.6), lowerHullMat);
+      lowerHull.position.y = 0.22;
+      const upperHull = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.9, 9.65), upperHullMat);
+      upperHull.position.y = 0.92;
+      const bow = new THREE.Mesh(new THREE.ConeGeometry(1.54, 2.6, 4), upperHullMat);
+      bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.position.set(0, 0.72, 6.1);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.12, 9.1), deckMat);
+      deck.position.set(0, 1.4, -0.1);
+      // Tall white aft bridge superstructure
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(2.55, 2.65, 1.75), whiteMat);
+      tower.position.set(0, 2.75, -3.35);
+      const bridgeWing = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.45, 0.9), whiteMat);
+      bridgeWing.position.set(0, 3.85, -3.0);
+      const glassMat = M(0x7be0ff, { emissive: 0x38bdf8, emissiveIntensity: 0.45 });
+      lightMats.push(glassMat);
+      const bridgeWin = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.32, 0.95), glassMat);
+      bridgeWin.position.set(0, 3.85, -2.95);
+      // Rotating radar mast
+      radarMast = new THREE.Group();
+      radarMast.position.set(0, 4.35, -3.35);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.9, 6), whiteMat);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.12, 0.18), whiteMat);
+      bar.position.y = 0.45;
+      radarMast.add(pole, bar);
+      // Colorful stacked shipping containers on deck
+      const contColors = [0xdc2626, 0x0d9488, 0xd97706, 0x2563eb, 0x16a34a, 0xea580c];
+      for (let row = 0; row < 4; row++) {
+        const cz = 3.1 - row * 1.55;
+        for (let col = -1; col <= 1; col++) {
+          const stackH = (row === 0 && col === 0) ? 1 : (1 + ((row + col + 3) % 2));
+          for (let lv = 0; lv < stackH; lv++) {
+            const cm = M(contColors[(row * 3 + col + lv + 6) % contColors.length], { roughness: 0.52, metalness: 0.25 });
+            const box = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.62, 1.38), cm);
+            box.position.set(col * 0.9, 1.78 + lv * 0.64, cz);
+            g.add(box);
+          }
+        }
+      }
+      g.add(lowerHull, upperHull, bow, deck, tower, bridgeWing, bridgeWin, radarMast);
     } else {
-      const hullMat = M(0xf8fafc, { roughness: 0.35, metalness: 0.25 });
-      const navyMat = M(0x1b3b6f, { roughness: 0.45, metalness: 0.3 });
-      const glassMat = M(0x7be0ff, { roughness: 0.15, metalness: 0.6, emissive: 0x56ccf2, emissiveIntensity: 0.35 });
-      const deckLightMat = M(0xfff0b3, { emissive: 0xffd966, emissiveIntensity: 0.4 });
-      lightMats.push(glassMat, deckLightMat);
-      const hull = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.25, 8.6), navyMat);
-      hull.position.y = 0.48;
-      const bow = new THREE.Mesh(new THREE.ConeGeometry(1.36, 2.6, 4), navyMat);
-      bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4;
-      bow.position.set(0, 0.56, 5.55);
-      const deck1 = new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.05, 6.2), hullMat);
-      deck1.position.set(0, 1.55, -0.4);
-      const deck2 = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 4.2), hullMat);
-      deck2.position.set(0, 2.45, -0.6);
-      const bridge = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.45, 1.3), glassMat);
-      bridge.position.set(0, 2.85, 1.45);
-      const lights = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.24, 5.4), deckLightMat);
-      lights.position.set(0, 1.65, -0.4);
-      g.add(hull, bow, deck1, deck2, bridge, lights);
-      g.userData = { eraTier: 2, lightMats, hasSmoke: false };
+      // ERA 4 (Future): Sleek white-and-slate solar-wing trimaran / hydrofoil autonomous cruiser with glowing cyan strips & geodesic dome
+      const whiteMat = M(0xf8fafc, { roughness: 0.24, metalness: 0.35 });
+      const slateMat = M(0x1e293b, { roughness: 0.32, metalness: 0.62 });
+      const solarMat = M(0x0f2a5c, { roughness: 0.18, metalness: 0.85 });
+      const cyanMat = M(0x22d3ee, { roughness: 0.15, metalness: 0.4, emissive: 0x06b6d4, emissiveIntensity: 0.85 });
+      const domeMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.62, emissive: 0x38bdf8, emissiveIntensity: 0.35 });
+      lightMats.push(cyanMat, domeMat);
+      // Central sleek wave-piercing hull
+      const mainHull = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.95, 8.8), whiteMat);
+      mainHull.position.y = 0.62;
+      const bow = new THREE.Mesh(new THREE.ConeGeometry(0.95, 3.2, 4), whiteMat);
+      bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.position.set(0, 0.68, 5.95);
+      const hullStripe = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.18, 8.6), cyanMat);
+      hullStripe.position.y = 0.72;
+      // Dual trimaran hydrofoil outriggers + cross-wing
+      for (const sx of [-2.25, 2.25]) {
+        const pontoon = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 6.2, 8), slateMat);
+        pontoon.rotation.x = Math.PI / 2; pontoon.position.set(sx, 0.26, -0.35);
+        const foilGlow = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 5.8), cyanMat);
+        foilGlow.position.set(sx, 0.44, -0.35);
+        const strut = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.18, 1.35), slateMat);
+        strut.position.set(sx * 0.56, 0.72, -0.4);
+        // Angled photovoltaic solar wings
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.08, 4.2), solarMat);
+        wing.position.set(sx * 0.92, 1.18, -0.45); wing.rotation.z = sx > 0 ? -0.18 : 0.18;
+        g.add(pontoon, foilGlow, strut, wing);
+      }
+      // Central translucent geodesic dome + aft glowing fin
+      const domeBase = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.4, 0.35, 10), slateMat);
+      domeBase.position.set(0, 1.25, -0.3);
+      const dome = new THREE.Mesh(new THREE.IcosahedronGeometry(1.18, 1), domeMat);
+      dome.scale.set(1.0, 0.72, 1.35); dome.position.set(0, 1.62, -0.3);
+      const aftFin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.45, 1.6), whiteMat);
+      aftFin.position.set(0, 1.65, -3.55); aftFin.rotation.x = -0.35;
+      const finStrip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.35, 0.16), cyanMat);
+      finStrip.position.set(0, 1.65, -2.9); finStrip.rotation.x = -0.35;
+      g.add(mainHull, bow, hullStripe, domeBase, dome, aftFin, finStrip);
+      wakeColor = 0x67e8f9;
     }
+
+    const skip = new Set();
+    if (radarMast) skip.add(radarMast);
+    optimizeStaticGroup(g, { skipSet: skip, castShadow: false, receiveShadow: false, roughness: 0.55, flatShading: true });
     g.scale.setScalar(1.05);
+    g.userData = { eraTier: tier, lightMats, hasSmoke, smokeOffsets, radarMast, wakeColor };
     return g;
   }
 
@@ -8627,19 +9035,31 @@ function createV7MarineAndFishing(THREE, ctx) {
   };
 
   function ensurePassingShipMesh(era) {
-    const tier = era <= 1 ? 0 : (era === 2 ? 1 : 2);
+    const tier = clamp(Math.floor(era || 0), 0, 4);
     if (passingShip.mesh && passingShip.mesh.userData.eraTier === tier) return;
     const wasVisible = passingShip.mesh ? passingShip.mesh.visible : false;
     const prevPos = passingShip.mesh ? passingShip.mesh.position.clone() : null;
+    const prevRot = passingShip.mesh ? passingShip.mesh.rotation.clone() : null;
     if (passingShip.mesh && passingShip.mesh.parent) group.remove(passingShip.mesh);
-    passingShip.mesh = buildPassingShipMesh(era);
+    passingShip.mesh = buildPassingShipMesh(tier);
+    passingShip.era = tier;
     passingShip.mesh.visible = wasVisible;
     if (prevPos) passingShip.mesh.position.copy(prevPos);
+    if (prevRot) passingShip.mesh.rotation.copy(prevRot);
     group.add(passingShip.mesh);
   }
 
+  const PASSING_SHIP_LABELS = [
+    'Primitive Outrigger Canoe',
+    'Medieval Caravel',
+    'Industrial Steamship',
+    'Modern Container Ship',
+    'Future Solar Hydrofoil',
+  ];
+
   function triggerPassingShip(era = 0, silent = false, angleOverride) {
-    ensurePassingShipMesh(era);
+    const tier = clamp(Math.floor(era || 0), 0, 4);
+    ensurePassingShipMesh(tier);
     passingShip.active = true;
     passingShip.elapsed = 0;
     passingShip.duration = 26;
@@ -8649,8 +9069,8 @@ function createV7MarineAndFishing(THREE, ctx) {
     passingShip.mesh.visible = true;
     marineState.passingShipActive = true;
     if (!silent && ctx.toast) {
-      const label = era <= 1 ? 'Tall Ship' : (era === 2 ? 'Steam Cargo Ship' : 'Ocean Liner');
-      ctx.toast('⛵ ' + label + ' Passing By!', 'A trading vessel is cruising the outer sea lane');
+      const label = PASSING_SHIP_LABELS[tier] || 'Ocean Vessel';
+      ctx.toast('⛵ ' + label + ' Passing By!', 'An Era ' + (tier + 1) + ' vessel is cruising the outer sea lane');
     }
   }
 
@@ -8677,6 +9097,7 @@ function createV7MarineAndFishing(THREE, ctx) {
     roof.rotation.y = Math.PI / 4;
     roof.position.set(0, 1.65, -0.25);
     g.add(hut, roof);
+    optimizeStaticGroup(g, { castShadow: true, receiveShadow: true, roughness: 0.85, flatShading: true });
     return g;
   }
 
@@ -8860,7 +9281,7 @@ function createV7MarineAndFishing(THREE, ctx) {
     marineState.recentGoldYield = 0;
     seaMonster.active = false;
     seaMonster.mesh.visible = false;
-    seaMonster.timer = 26;
+    seaMonster.timer = rand(260, 440);
     passingShip.active = false;
     if (passingShip.mesh) passingShip.mesh.visible = false;
     passingShip.timer = 14;
@@ -8896,116 +9317,184 @@ function createV7MarineAndFishing(THREE, ctx) {
     marineState.fishStock = clamp(marineState.fishStock + (regenRate - pressure) * simDt * 0.42, 12, 100);
     marineState.overfished = marineState.fishStock < 35;
 
-    // ---- Update Fish Schools (density visually reflects fishStock) ----
+    // ---- Update Instanced Fish Schools (v7.3: realistic depth oscillation + instanced transforms) ----
     const stockRatio = clamp(marineState.fishStock / 100, 0.15, 1.0);
     for (const s of fishSchools) {
       s.x = s.homeX + Math.sin(elapsed * 0.25 + s.driftPhase) * 2.2;
       s.z = s.homeZ + Math.cos(elapsed * 0.22 + s.driftPhase) * 2.2;
       s.group.position.set(s.x, WATER_Y, s.z);
+      // Gentle vertical school depth cycle (-1.65m deep shelf up to -0.35m near surface)
+      const schoolDepth = -1.05 + Math.sin(elapsed * 0.22 + s.depthPhase) * 0.68;
       const visCount = Math.max(2, Math.round(s.fishes.length * stockRatio));
-      s.shimmer.material.opacity = (0.16 + 0.24 * stockRatio) * (0.75 + 0.25 * Math.sin(elapsed * 2.6 + s.driftPhase));
-      const sc = 0.85 + 0.2 * Math.sin(elapsed * 1.9 + s.driftPhase);
-      s.shimmer.scale.setScalar(sc);
+      // Only show surface shimmer when school rises near the top
+      const nearSurf = clamp((schoolDepth + 0.78) / 0.45, 0, 1);
+      s.shimmer.visible = nearSurf > 0.04;
+      if (s.shimmer.visible) {
+        s.shimmer.material.opacity = nearSurf * (0.14 + 0.22 * stockRatio) * (0.75 + 0.25 * Math.sin(elapsed * 2.6 + s.driftPhase));
+        const sc = 0.85 + 0.2 * Math.sin(elapsed * 1.9 + s.driftPhase);
+        s.shimmer.scale.setScalar(sc);
+      }
       for (let i = 0; i < s.fishes.length; i++) {
         const f = s.fishes[i];
-        f.mesh.visible = i < visCount;
-        if (!f.mesh.visible) continue;
-        f.angle += f.speed * safeDt;
-        const fx = Math.cos(f.angle) * f.orbitR;
-        const fz = Math.sin(f.angle) * f.orbitR;
-        f.mesh.position.set(fx, f.yBase + Math.sin(elapsed * 3.5 + f.phase) * 0.08, fz);
-        f.mesh.rotation.y = -f.angle;
-        if (f.tailPivot) {
-          f.tailPivot.rotation.y = Math.sin(elapsed * 12.5 + f.phase) * 0.48;
+        if (i >= visCount) {
+          fishBodyInst.setMatrixAt(f.slot, __fZeroM4);
+          fishAccentInst.setMatrixAt(f.slot, __fZeroM4);
+          fishTailInst.setMatrixAt(f.slot, __fZeroM4);
+          continue;
         }
+        f.angle += f.speed * safeDt;
+        const fx = s.x + Math.cos(f.angle) * f.orbitR;
+        const fz = s.z + Math.sin(f.angle) * f.orbitR;
+        const fy = WATER_Y + schoolDepth + f.yBase + Math.sin(elapsed * 3.2 + f.phase) * 0.08;
+        __fPos.set(fx, fy, fz);
+        __fEuler.set(0, -f.angle, 0);
+        __fQuat.setFromEuler(__fEuler);
+        __fScl.setScalar(f.scale);
+        __fM4.compose(__fPos, __fQuat, __fScl);
+        fishBodyInst.setMatrixAt(f.slot, __fM4);
+        fishAccentInst.setMatrixAt(f.slot, __fM4);
+        const wag = Math.sin(elapsed * 11.5 + f.phase) * 0.45;
+        __fOffM4.makeTranslation(0, 0, -0.40).multiply(__fTailM4.makeRotationY(wag));
+        __fTailM4.multiplyMatrices(__fM4, __fOffM4);
+        fishTailInst.setMatrixAt(f.slot, __fTailM4);
       }
     }
+    fishBodyInst.instanceMatrix.needsUpdate = true;
+    fishAccentInst.instanceMatrix.needsUpdate = true;
+    fishTailInst.instanceMatrix.needsUpdate = true;
 
-    // ---- Update Dolphins (with periodic leaping arcs, pumping notched fluke + splash rings) ----
+    // ---- Update Dolphins (v7.3: swim submerged between periodic surfacing/leaping bursts) ----
     for (const d of dolphins) {
       d.angle += d.speed * safeDt;
       const x = Math.cos(d.angle) * d.orbitR;
       const z = Math.sin(d.angle) * d.orbitR;
       const tangentYaw = Math.atan2(-Math.sin(d.angle), Math.cos(d.angle));
-      let y = WATER_Y - 0.18;
+      if (d.diveDepth === undefined) { d.diveDepth = -1.75; d.leapTimer = rand(10, 24); }
+      let y = WATER_Y + d.diveDepth;
       let pitch = 0;
 
       if (d.leapProg >= 0) {
-        d.leapProg += safeDt / d.leapDur;
+        d.leapProg += safeDt / (d.leapDur * 1.15);
         if (d.leapProg >= 1) {
           d.leapProg = -1;
-          d.leapTimer = rand(3.5, 7.5);
+          d.leapTimer = rand(14, 26);
           if (!d.splashedEnter) { makeSplashRing(x, z, 1.15); d.splashedEnter = true; }
         } else {
           const t = d.leapProg;
-          y = WATER_Y - 0.2 + Math.sin(t * Math.PI) * d.leapHeight;
-          pitch = -Math.cos(t * Math.PI) * 0.92;
-          if (!d.splashedExit && t > 0.05) { makeSplashRing(x, z, 1.0); d.splashedExit = true; }
-          if (!d.splashedEnter && t > 0.92) { makeSplashRing(x, z, 1.2); d.splashedEnter = true; }
+          y = WATER_Y - 0.35 + Math.sin(t * Math.PI) * (d.leapHeight + 0.25);
+          pitch = -Math.cos(t * Math.PI) * 0.88;
+          if (!d.splashedExit && t > 0.08) { makeSplashRing(x, z, 1.0); d.splashedExit = true; }
+          if (!d.splashedEnter && t > 0.90) { makeSplashRing(x, z, 1.2); d.splashedEnter = true; }
         }
       } else {
         d.leapTimer -= safeDt;
-        y = WATER_Y - 0.06 + Math.sin(elapsed * 3.0 + d.angle * 3) * 0.14;
-        pitch = -Math.cos(elapsed * 3.0 + d.angle * 3) * 0.14;
+        // Approach surface smoothly in final 2.8s before leaping; otherwise cruise submerged (-1.35 to -2.1)
+        const approach = d.leapTimer < 2.8 ? clamp(1 - d.leapTimer / 2.8, 0, 1) : 0;
+        const targetDepth = lerp(-1.75 + Math.sin(elapsed * 0.65 + d.angle * 2) * 0.35, -0.32, approach * approach);
+        const prevY = d.curY ?? (WATER_Y - 1.75);
+        y = lerp(prevY, WATER_Y + targetDepth, clamp(safeDt * 2.4, 0, 1));
+        pitch = clamp(-(y - prevY) / Math.max(safeDt, 0.016) * 0.22, -0.55, 0.55);
         if (d.leapTimer <= 0) {
           d.leapProg = 0;
           d.splashedExit = false;
           d.splashedEnter = false;
         }
       }
+      d.curY = y;
       d.mesh.position.set(x, y, z);
       d.mesh.rotation.set(pitch, tangentYaw, 0);
       if (d.mesh.userData && d.mesh.userData.tailPivot) {
-        const pumpSpeed = d.leapProg >= 0 ? 10.5 : 6.2;
-        const pumpAmp = d.leapProg >= 0 ? 0.42 : 0.28;
+        const deepThrottle = y < WATER_Y - 1.2 ? 0.65 : 1.0;
+        const pumpSpeed = (d.leapProg >= 0 ? 10.5 : 5.8) * deepThrottle;
+        const pumpAmp = (d.leapProg >= 0 ? 0.42 : 0.26) * deepThrottle;
         d.mesh.userData.tailPivot.rotation.x = Math.sin(elapsed * pumpSpeed + d.angle * 4) * pumpAmp;
       }
     }
 
-    // ---- Update Sea Turtles (breaststroke front flippers + rear steering kicks) ----
+    // ---- Update Sea Turtles (v7.3: mid-to-deep cruise with periodic surface breathing) ----
     for (const t of turtles) {
       t.angle += t.speed * safeDt;
       const x = t.homeX + Math.cos(t.angle) * t.orbitR;
       const z = t.homeZ + Math.sin(t.angle) * t.orbitR;
-      const stroke = elapsed * 3.0 + t.phase;
-      const y = WATER_Y - 0.04 + Math.sin(stroke) * 0.07;
-      t.mesh.position.set(x, y, z);
-      t.mesh.rotation.y = Math.atan2(-Math.sin(t.angle), Math.cos(t.angle));
+      if (t.diveTimer === undefined) {
+        t.diveState = Math.random() < 0.2 ? 'surface' : 'deep';
+        t.diveTimer = rand(12, 28);
+        t.curY = WATER_Y + (t.diveState === 'surface' ? -0.08 : -1.85);
+      }
+      t.diveTimer -= safeDt;
+      if (t.diveTimer <= 0) {
+        if (t.diveState === 'deep') { t.diveState = 'surface'; t.diveTimer = rand(5.5, 8.5); }
+        else { t.diveState = 'deep'; t.diveTimer = rand(18, 34); }
+      }
+      const stroke = elapsed * 2.6 + t.phase;
+      const goalY = t.diveState === 'surface'
+        ? (WATER_Y - 0.06 + Math.sin(stroke) * 0.05)
+        : (WATER_Y - 1.95 + Math.sin(elapsed * 0.45 + t.phase) * 0.42);
+      const prevY = t.curY;
+      t.curY = lerp(prevY, goalY, clamp(safeDt * 0.9, 0, 1));
+      const pitch = clamp(-(t.curY - prevY) / Math.max(safeDt, 0.016) * 0.35, -0.45, 0.45);
+      t.mesh.position.set(x, t.curY, z);
+      t.mesh.rotation.set(pitch, Math.atan2(-Math.sin(t.angle), Math.cos(t.angle)), 0);
       const ud = t.mesh.userData;
       if (ud && ud.fl) {
-        const sweepY = Math.sin(stroke) * 0.42;
-        const liftZ = Math.cos(stroke) * 0.26;
+        const amp = t.curY < WATER_Y - 1.3 ? 0.72 : 1.0;
+        const sweepY = Math.sin(stroke) * 0.40 * amp;
+        const liftZ = Math.cos(stroke) * 0.24 * amp;
         ud.fl.rotation.set(0, sweepY, liftZ);
         ud.fr.rotation.set(0, -sweepY, -liftZ);
         if (ud.bl) {
-          const rearKick = Math.sin(stroke + 1.2) * 0.22;
+          const rearKick = Math.sin(stroke + 1.2) * 0.20 * amp;
           ud.bl.rotation.y = rearKick;
           ud.br.rotation.y = -rearKick;
         }
       }
     }
 
-    // ---- Update Whales (tail fluke pitch, pectoral balance sway + 8-puff V-shaped mist spout) ----
+    // ---- Update Whales (v7.3: deep pelagic cruising + periodic breathe/spout surfacing) ----
     for (const w of whales) {
       w.angle += w.speed * safeDt;
       const x = Math.cos(w.angle) * w.orbitR;
       const z = Math.sin(w.angle) * w.orbitR;
-      const y = WATER_Y - 0.34 + Math.sin(elapsed * 0.9 + w.phase) * 0.25;
+      if (w.diveState === undefined) {
+        w.diveState = 'deep';
+        w.diveTimer = rand(14, 34);
+        w.curY = WATER_Y - 3.1;
+      }
+      w.diveTimer -= safeDt;
+      if (w.diveTimer <= 0) {
+        if (w.diveState === 'deep') {
+          w.diveState = 'surface';
+          w.diveTimer = rand(9, 13);
+          w.spoutTimer = 1.6;
+        } else {
+          w.diveState = 'deep';
+          w.diveTimer = rand(24, 42);
+        }
+      }
+      const goalY = w.diveState === 'surface'
+        ? (WATER_Y - 0.22 + Math.sin(elapsed * 0.9 + (w.phase || w.orbitR * 0.17)) * 0.16)
+        : (WATER_Y - 3.25 + Math.sin(elapsed * 0.35 + (w.phase || w.orbitR * 0.17)) * 0.55);
+      const prevY = w.curY;
+      w.curY = lerp(prevY, goalY, clamp(safeDt * 0.65, 0, 1));
+      const pitch = clamp(-(w.curY - prevY) / Math.max(safeDt, 0.016) * 0.45, -0.48, 0.48);
       const dir = w.speed >= 0 ? 1 : -1;
-      w.mesh.position.set(x, y, z);
-      w.mesh.rotation.y = Math.atan2(-Math.sin(w.angle) * dir, Math.cos(w.angle) * dir);
+      w.mesh.position.set(x, w.curY, z);
+      w.mesh.rotation.order = 'YXZ';
+      w.mesh.rotation.set(pitch, Math.atan2(-Math.sin(w.angle) * dir, Math.cos(w.angle) * dir), 0);
       const wud = w.mesh.userData;
-      if (wud.tailPivot) wud.tailPivot.rotation.x = Math.sin(elapsed * 2.1 + w.phase) * 0.30;
+      const isNearSurface = w.curY > WATER_Y - 0.95;
+      const wPh = w.phase || (w.orbitR * 0.17);
+      if (wud.tailPivot) wud.tailPivot.rotation.x = Math.sin(elapsed * (isNearSurface ? 2.1 : 1.3) + wPh) * 0.28;
       if (wud.fl && wud.fr) {
-        const sway = Math.sin(elapsed * 1.1 + w.phase) * 0.10;
+        const sway = Math.sin(elapsed * 1.0 + wPh) * 0.10;
         wud.fl.rotation.z = sway;
         wud.fr.rotation.z = -sway;
       }
       if (w.spoutProg >= 0) {
         w.spoutProg += safeDt * 0.55;
-        if (w.spoutProg >= 1) {
+        if (w.spoutProg >= 1 || !isNearSurface) {
           w.spoutProg = -1;
-          w.spoutTimer = rand(6, 12);
+          w.spoutTimer = rand(5, 9);
           for (const d of wud.spoutDrops) d.material.opacity = 0;
         } else {
           const drops = wud.spoutDrops;
@@ -9017,27 +9506,30 @@ function createV7MarineAndFishing(THREE, ctx) {
             drops[k].material.opacity = Math.sin(p * Math.PI) * 0.85;
           }
         }
-      } else {
+      } else if (isNearSurface) {
         w.spoutTimer -= safeDt;
-        if (w.spoutTimer <= 0) w.spoutProg = 0;
+        if (w.spoutTimer <= 0) {
+          w.spoutProg = 0;
+          makeSplashRing(x, z, 1.4, 0xdff6ff);
+        }
       }
     }
 
-    // ---- Update Occasional Passing Sea Monster ----
+    // ---- Update Rare Surprise Sea Serpent (v7.3: long 280-480s cooldown, deep emergence) ----
     if (seaMonster.active) {
       seaMonster.elapsed += safeDt;
       const t = seaMonster.elapsed / seaMonster.duration;
       if (t >= 1) {
         seaMonster.active = false;
         seaMonster.mesh.visible = false;
-        seaMonster.timer = rand(48, 76);
+        seaMonster.timer = rand(280, 480);
         marineState.seaMonsterActive = false;
       } else {
         const ang = seaMonster.startAngle + t * seaMonster.arcSpan;
         const x = Math.cos(ang) * seaMonster.orbitR;
         const z = Math.sin(ang) * seaMonster.orbitR;
-        const env = Math.min(1, Math.min(t / 0.14, (1 - t) / 0.14));
-        const baseY = lerp(WATER_Y - 3.6, WATER_Y + 0.15, env);
+        const env = Math.min(1, Math.min(t / 0.16, (1 - t) / 0.16));
+        const baseY = lerp(WATER_Y - 6.2, WATER_Y + 0.12, env);
         seaMonster.mesh.position.set(x, baseY, z);
         seaMonster.mesh.rotation.y = Math.atan2(-Math.sin(ang), Math.cos(ang));
 
@@ -9104,16 +9596,23 @@ function createV7MarineAndFishing(THREE, ctx) {
         passingShip.mesh.rotation.set(Math.cos(elapsed * 1.3) * 0.025, shipYaw, Math.sin(elapsed * 1.2) * 0.04);
         const lm = passingShip.mesh.userData.lightMats || [];
         for (const m of lm) m.emissiveIntensity = 0.25 + nightFactor * 1.45;
+        if (passingShip.mesh.userData.radarMast) {
+          passingShip.mesh.userData.radarMast.rotation.y += safeDt * 2.6;
+        }
         passingShip.wakeAcc += safeDt;
         if (passingShip.wakeAcc >= 0.48) {
           passingShip.wakeAcc = 0;
-          makeSplashRing(x, z, 1.35, 0xeef9ff);
+          makeSplashRing(x, z, 1.35, passingShip.mesh.userData.wakeColor || 0xeef9ff);
         }
         if (passingShip.mesh.userData.hasSmoke && ctx.burst) {
           passingShip.smokeAcc += safeDt;
-          if (passingShip.smokeAcc >= 0.55) {
+          if (passingShip.smokeAcc >= 0.42) {
             passingShip.smokeAcc = 0;
-            ctx.burst('clouds', x, WATER_Y + 4.4, z, 1);
+            const offs = passingShip.mesh.userData.smokeOffsets || [0];
+            const sinY = Math.sin(shipYaw), cosY = Math.cos(shipYaw);
+            for (const oz of offs) {
+              ctx.burst('clouds', x + sinY * oz, WATER_Y + 4.75, z + cosY * oz, 1);
+            }
           }
         }
       }
@@ -9232,6 +9731,7 @@ function createV7MarineAndFishing(THREE, ctx) {
     syncPiersAndBoats,
     triggerSeaMonster,
     triggerPassingShip,
+    syncEra: (e) => ensurePassingShipMesh(e),
     getSnapshot,
     getMarineDebug,
     setFishStockForTest: (v) => { marineState.fishStock = clamp(v, 5, 100); marineState.overfished = marineState.fishStock < 35; },
@@ -9667,11 +10167,12 @@ function updateV3Hud() {
   const v2s = v2.getState();
   if (lhEraEl) lhEraEl.textContent = ERA_ICONS[v2s.era] || '🏕️';
   if (lhYearEl) lhYearEl.textContent = 'Y' + v2s.year;
-  if (lhPopEl) lhPopEl.textContent = String((s3.counts.villagers || 0) + (s3.counts.androids || 0));
-  if (lhWoodEl) lhWoodEl.textContent = String(e.wood);
-  if (lhFoodEl) lhFoodEl.textContent = String(e.food);
-  if (lhPowerEl) lhPowerEl.textContent = Math.round(e.renewablePower) + '/' + Math.round(e.energyDemand);
-  if (lhMoneyEl) lhMoneyEl.textContent = String(e.money);
+  const __setTxt = (el, val) => { const s = String(val); if (el && el.textContent !== s) el.textContent = s; };
+  __setTxt(lhPopEl, (s3.counts.villagers || 0) + (s3.counts.androids || 0));
+  __setTxt(lhWoodEl, e.wood);
+  __setTxt(lhFoodEl, e.food);
+  __setTxt(lhPowerEl, Math.round(e.renewablePower) + '/' + Math.round(e.energyDemand));
+  __setTxt(lhMoneyEl, e.money);
   if (lhStallEl) lhStallEl.classList.toggle('visible', Boolean(e.stalled));
   if (stSanityEl && s3.sanity) {
     const ok = s3.sanity.violations === 0;
@@ -9689,7 +10190,7 @@ window.WorldPainter = {
   v2,
   getV2State: () => v2.getState(),
   getV2History: () => v2.getHistory(),
-  setEra: (e) => { v2.setEra(e); if (typeof v3 !== 'undefined') { v3.syncEra(true); updateV3Hud(); } },
+  setEra: (e) => { v2.setEra(e); if (typeof v3 !== 'undefined') { v3.syncEra(true); updateV3Hud(); } if (typeof v7Marine !== 'undefined' && v7Marine.syncEra) v7Marine.syncEra(v2.getState().era); },
   getV3State: () => v3.getState(),
   getV4State: () => v3.getState(),
   getV5State: () => v3.getState(),
@@ -9697,6 +10198,7 @@ window.WorldPainter = {
   getV6State: () => ({ gameplay: v6Gameplay.getSnapshot(), ambient: v6Ambient.getCounts(), season: v6Seasons.getState(), liveTrees: treesData.reduce((a, t) => a + (t.chopped ? 0 : 1), 0) }),
   getV7State: () => ({ marine: v7Marine.getSnapshot(), harvest: v7Harvest.getBreakdown(), geography: v7Harvest.getGeography() }),
   triggerSeaMonster: (ang) => v7Marine.triggerSeaMonster(false, ang),
+  triggerSeaSerpent: (ang) => v7Marine.triggerSeaMonster(false, ang),
   triggerPassingShip: (era, ang) => v7Marine.triggerPassingShip(typeof era === 'number' ? era : v2.getState().era, false, ang),
   toggleHarvestDrawer: (open) => toggleHarvestDrawer(open),
   setFishStockForTest: (v) => v7Marine.setFishStockForTest(v),
@@ -9840,10 +10342,20 @@ setMode('paint');
 setTime('morning');
 renderMilestones();
 starterIsland({ silent: true });
+scene.traverse((obj) => {
+  if (obj.name === 'v2Group') {
+    for (const ch of obj.children) {
+      if (ch.isGroup && ch.children.length >= 12) {
+        const hasAnim = ch.children.some(c => c.userData && (c.userData.blade || c.userData.flame || c.userData.boat || c.userData.isVillager));
+        if (!hasAnim) optimizeStaticGroup(ch, { castShadow: false, receiveShadow: true, roughness: 0.85, flatShading: true });
+      }
+    }
+  }
+});
 updateProgress(false);
 updateV3Hud();
 animate();
-toast('🏝️ Welcome to World Painter 3D v7.2', 'Detailed 3D sea creatures · Shore-safe coastal boat physics · Island-in-ocean');
+toast('🏝️ Welcome to World Painter 3D v7.3', 'Portrait HUD · Deep ocean dives · 5-Era ships · Higher FPS');
 </script>
 </body>
 </html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>World Painter 3D v8.0 — Voxel Edition</title>
+<link rel="icon" href="data:," />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+  :root {
+    --glass: rgba(255, 255, 255, 0.72);
+    --glass-dark: rgba(15, 23, 42, 0.76);
+    --glass-border: rgba(255, 255, 255, 0.45);
+    --ink: #17233a;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; position: fixed; inset: 0;
+    font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink); background: #0f172a;
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  button { font-family: inherit; cursor: pointer; color: var(--ink); border: 0; }
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(16px) saturate(165%);
+    -webkit-backdrop-filter: blur(16px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 30px rgba(10, 18, 38, 0.22);
+  }
+  #topbar {
+    position: fixed; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 7px 12px; border-radius: 18px; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .brand .logo { font-size: 22px; line-height: 1; }
+  .brand h1 { font-size: 16px; margin: 0; font-weight: 800; letter-spacing: 0.2px; }
+  .brand p { margin: 0; font-size: 10.5px; opacity: 0.72; font-weight: 600; }
+  .era-strip { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 13px; background: rgba(255,255,255,0.38); }
+  .era-btn { background: transparent; border-radius: 10px; padding: 5px 8px; font-size: 11.5px; font-weight: 700; white-space: nowrap; transition: background 0.15s, transform 0.1s; }
+  .era-btn.active { background: #17233a; color: #fff; box-shadow: 0 2px 8px rgba(15,23,42,0.28); }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .pill-btn {
+    border: 1px solid rgba(23,35,58,0.14); background: rgba(255,255,255,0.75);
+    border-radius: 12px; padding: 6px 10px; font-size: 12px; font-weight: 700; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px; transition: transform 0.1s, background 0.15s;
+  }
+  .pill-btn:active { transform: scale(0.95); }
+  .pill-btn.primary { background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; border-color: transparent; }
+  .pill-btn.active { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border-color: transparent; }
+  #lightPanel {
+    position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 60px); right: 10px;
+    padding: 8px 10px; border-radius: 16px; z-index: 18;
+    display: flex; flex-direction: column; gap: 6px; width: 244px;
+  }
+  .lp-head { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; }
+  .lp-presets { display: flex; gap: 3px; }
+  .lp-presets button { flex: 1; padding: 4px 3px; border-radius: 8px; font-size: 10.5px; font-weight: 700; background: rgba(255,255,255,0.45); }
+  .lp-presets button.active { background: #17233a; color: #fff; }
+  .lp-slider-row { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
+  .lp-slider-row input[type="range"] { flex: 1; accent-color: #2563eb; margin: 0; }
+  #followPill {
+    position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 60px); left: 10px;
+    display: none; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 16px; z-index: 22;
+    background: var(--glass-dark); color: #f8fafc; border: 1px solid rgba(255,255,255,0.22);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+  }
+  #followPill.visible { display: flex; }
+  #followPill .v-meta { display: flex; flex-direction: column; line-height: 1.2; }
+  #followPill .v-name { font-size: 13px; font-weight: 800; }
+  #followPill .v-role { font-size: 10.5px; color: #93c5fd; font-weight: 600; }
+  #followPill button { background: rgba(255,255,255,0.16); color: #fff; border-radius: 9px; padding: 5px 8px; font-size: 11px; font-weight: 700; }
+  #followPill button:hover { background: rgba(255,255,255,0.26); }
+  #toolbar {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: min(760px, calc(100vw - 20px)); border-radius: 20px; padding: 7px 10px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  #brushRow { display: flex; gap: 5px; flex: 1; justify-content: center; }
+  .brush {
+    flex: 1 1 0; max-width: 96px; min-width: 0; border: 2px solid transparent; background: rgba(255,255,255,0.45);
+    border-radius: 13px; padding: 5px 4px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+    transition: transform 0.1s, background 0.15s, border-color 0.15s;
+  }
+  .brush .ic { font-size: 18px; line-height: 1.1; }
+  .brush .lb { font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+  .brush.active { background: #fff; border-color: #2563eb; box-shadow: 0 3px 10px rgba(37,99,235,0.22); }
+  .cam-row { display: flex; gap: 5px; align-items: center; }
+  .stat-badge {
+    position: fixed; left: 12px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px);
+    padding: 4px 9px; border-radius: 10px; font-size: 10.5px; font-weight: 700;
+    z-index: 15; pointer-events: none; opacity: 0.88;
+  }
+  @media (max-width: 720px) {
+    #topbar { flex-wrap: wrap; gap: 6px; padding: 6px 8px; border-radius: 14px; }
+    .brand p { display: none; }
+    .brand h1 { font-size: 14px; }
+    .era-strip { order: 3; width: 100%; overflow: visible; flex-wrap: wrap; justify-content: space-between; gap: 2px; padding: 2px; }
+    .era-btn { padding: 4px 2px; font-size: 9.5px; letter-spacing: -0.1px; flex: 1 0 auto; min-width: max-content; text-align: center; overflow: visible; text-overflow: clip; }
+    .pill-btn { padding: 5px 7px; font-size: 11px; }
+    #lightPanel { top: auto; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 68px); right: 10px; width: 212px; padding: 6px 8px; }
+    #followPill { top: calc(max(10px, env(safe-area-inset-top)) + 104px); left: 10px; right: 10px; justify-content: space-between; }
+    #toolbar { width: calc(100vw - 16px); padding: 6px 7px; gap: 5px; border-radius: 16px; }
+    .brush .ic { font-size: 16px; }
+    .brush .lb { font-size: 9.5px; }
+    .cam-row, .stat-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="topbar" class="glass">
+  <div class="brand">
+    <span class="logo">🧱</span>
+    <div>
+      <h1>World Painter v8.0</h1>
+      <p id="eraSubtitle">Atomic Voxel Diorama</p>
+    </div>
+  </div>
+  <div class="era-strip" id="eraStrip"></div>
+  <div class="top-actions">
+    <button class="pill-btn primary" id="followBtn" title="Zoom down to a villager (C)">🚶 Follow</button>
+    <button class="pill-btn" id="autoEraBtn" title="Auto-evolve eras">⏩ Evolve</button>
+    <button class="pill-btn" id="pauseBtn" title="Pause/Resume simulation">⏸</button>
+  </div>
+</div>
+<div id="followPill">
+  <div class="v-meta">
+    <span class="v-name" id="followName">Villager</span>
+    <span class="v-role" id="followRole">Era 0 · Walking</span>
+  </div>
+  <div style="display:flex;gap:5px;">
+    <button id="nextVillagerBtn" title="Next villager (Tab)">Next ⇥</button>
+    <button id="exitFollowBtn" title="Back to island (Esc)">Island ✕</button>
+  </div>
+</div>
+<div id="lightPanel" class="glass">
+  <div class="lp-head">
+    <span>☀️ Lighting · <span id="timeLabel">17:36 Golden</span></span>
+    <button class="pill-btn" id="cycleBtn" style="padding:2px 6px;font-size:10px;border-radius:8px;">Cycle</button>
+  </div>
+  <div class="lp-presets" id="lightPresets">
+    <button data-time="6.2">Dawn</button>
+    <button data-time="12.5">Noon</button>
+    <button data-time="17.6" class="active">Gold</button>
+    <button data-time="19.2">Dusk</button>
+    <button data-time="22.4">Night</button>
+  </div>
+  <div class="lp-slider-row">
+    <span>🌙</span>
+    <input id="timeSlider" type="range" min="0" max="24" step="0.1" value="17.6" />
+    <span>☀️</span>
+  </div>
+</div>
+<div id="statBadge" class="glass stat-badge">Voxels: — · Draws: —</div>
+<div id="toolbar" class="glass">
+  <div id="brushRow">
+    <button class="brush active" data-brush="none"><span class="ic">🧭</span><span class="lb">Orbit</span></button>
+    <button class="brush" data-brush="raise"><span class="ic">⛰️</span><span class="lb">Raise</span></button>
+    <button class="brush" data-brush="lower"><span class="ic">🕳️</span><span class="lb">Lower</span></button>
+    <button class="brush" data-brush="water"><span class="ic">💧</span><span class="lb">Water</span></button>
+    <button class="brush" data-brush="forest"><span class="ic">🌲</span><span class="lb">Forest</span></button>
+    <button class="brush" data-brush="clear"><span class="ic">🧹</span><span class="lb">Clear</span></button>
+  </div>
+  <div class="cam-row">
+    <button class="pill-btn" id="resetCamBtn" title="Reset island view (R)">🏝️ Island</button>
+  </div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { VoxelWorld } from "./modules/voxel_engine.js";
+import { ERA_INFO, buildEraTown, populateInitialForest, placeVoxelTree } from "./modules/era_blueprints.js";
+import { LightingAndFX, TIME_PRESETS } from "./modules/lighting_fx.js";
+import { TownsfolkManager, VoxelCameraController } from "./modules/townsfolk_camera.js";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.15, 420);
+
+const world = new VoxelWorld(scene);
+world.generateIsland(2026);
+populateInitialForest(world, 0, 82);
+
+const lighting = new LightingAndFX(renderer, scene, camera);
+const townsfolk = new TownsfolkManager(scene, world);
+const camCtrl = new VoxelCameraController(camera, renderer.domElement, townsfolk);
+
+let currentEra = 3;
+let activeBrush = "none";
+let paused = false;
+let autoEra = false;
+let autoEraTimer = 0;
+let isPainting = false;
+let lastLightInfo = lighting.setTimeOfDay(TIME_PRESETS.golden);
+world.setEmissiveBoost(lastLightInfo.emissiveBoost);
+
+const eraStrip = document.getElementById("eraStrip");
+const eraSubtitle = document.getElementById("eraSubtitle");
+const followPill = document.getElementById("followPill");
+const followName = document.getElementById("followName");
+const followRole = document.getElementById("followRole");
+const followBtn = document.getElementById("followBtn");
+const timeSlider = document.getElementById("timeSlider");
+const timeLabel = document.getElementById("timeLabel");
+const statBadge = document.getElementById("statBadge");
+
+function formatTime(h) {
+  const hh = Math.floor(((h % 24) + 24) % 24);
+  const mm = Math.floor((((h % 1) + 1) % 1) * 60);
+  return String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+}
+
+function updateTimeUI(info) {
+  timeSlider.value = String(Number(info.timeOfDay).toFixed(1));
+  timeLabel.textContent = formatTime(info.timeOfDay) + " " + info.phase;
+  document.querySelectorAll("#lightPresets button").forEach(btn => {
+    const t = parseFloat(btn.dataset.time);
+    btn.classList.toggle("active", Math.abs(t - info.timeOfDay) < 0.8);
+  });
+}
+
+function applyEra(eraIdx, celebrate = true) {
+  currentEra = Math.max(0, Math.min(ERA_INFO.length - 1, Math.floor(eraIdx)));
+  const info = ERA_INFO[currentEra];
+  const town = buildEraTown(world, currentEra);
+  world.rebuildMeshes();
+  lighting.setEmitters(town.emitters || [], town.lightPositions || [], currentEra, world.voxelSize);
+  world.setEmissiveBoost(lighting.getLightingInfo().emissiveBoost);
+  townsfolk.syncForEra(currentEra);
+  if (celebrate) townsfolk.celebrate();
+  eraSubtitle.textContent = "Era " + currentEra + " · " + info.name;
+  document.querySelectorAll(".era-btn").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.era) === currentEra);
+  });
+  updateFollowUI();
+}
+
+const topbarEl = document.getElementById("topbar");
+function positionFollowPill() {
+  const gap = 8;
+  const bottom = topbarEl.getBoundingClientRect().bottom;
+  followPill.style.top = Math.ceil(bottom + gap) + "px";
+}
+if (typeof ResizeObserver !== "undefined") new ResizeObserver(positionFollowPill).observe(topbarEl);
+window.addEventListener("resize", positionFollowPill);
+
+function updateStatBadge() {
+  statBadge.textContent = "Voxels: " + world.voxels.size.toLocaleString() + " · Draws: " + (world.getDensityStats().drawCalls || 3) + " · Villagers: " + townsfolk.getCount();
+}
+
+function updateFollowUI() {
+  positionFollowPill();
+  updateStatBadge();
+  const st = camCtrl.getState();
+  if (st.mode === "follow" && st.followedVillager) {
+    followPill.classList.add("visible");
+    followName.textContent = st.followedVillager.name;
+    followRole.textContent = "Era " + currentEra + " · " + st.followedVillager.role;
+    followBtn.classList.add("active");
+  } else {
+    followPill.classList.remove("visible");
+    followBtn.classList.remove("active");
+  }
+}
+
+ERA_INFO.forEach(e => {
+  const btn = document.createElement("button");
+  btn.className = "era-btn";
+  btn.dataset.era = String(e.id);
+  btn.textContent = e.id + ":" + e.name.split(" ")[0];
+  btn.addEventListener("click", () => applyEra(e.id));
+  eraStrip.appendChild(btn);
+});
+
+document.querySelectorAll(".brush").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeBrush = btn.dataset.brush;
+    document.querySelectorAll(".brush").forEach(b => b.classList.toggle("active", b === btn));
+  });
+});
+
+document.querySelectorAll("#lightPresets button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    lighting.setAutoCycle(false);
+    document.getElementById("cycleBtn").classList.remove("active");
+    lastLightInfo = lighting.setTimeOfDay(parseFloat(btn.dataset.time));
+    world.setEmissiveBoost(lastLightInfo.emissiveBoost);
+    updateTimeUI(lastLightInfo);
+  });
+});
+timeSlider.addEventListener("input", () => {
+  lighting.setAutoCycle(false);
+  document.getElementById("cycleBtn").classList.remove("active");
+  lastLightInfo = lighting.setTimeOfDay(parseFloat(timeSlider.value));
+  world.setEmissiveBoost(lastLightInfo.emissiveBoost);
+  updateTimeUI(lastLightInfo);
+});
+document.getElementById("cycleBtn").addEventListener("click", (ev) => {
+  const on = !ev.currentTarget.classList.contains("active");
+  ev.currentTarget.classList.toggle("active", on);
+  lighting.setAutoCycle(on);
+});
+
+followBtn.addEventListener("click", () => {
+  const st = camCtrl.getState();
+  if (st.mode === "follow") camCtrl.resetCamera();
+  else camCtrl.followCharacter(0);
+  updateFollowUI();
+});
+document.getElementById("nextVillagerBtn").addEventListener("click", () => {
+  camCtrl.nextCharacter();
+  updateFollowUI();
+});
+document.getElementById("exitFollowBtn").addEventListener("click", () => {
+  camCtrl.resetCamera();
+  updateFollowUI();
+});
+document.getElementById("resetCamBtn").addEventListener("click", () => {
+  camCtrl.resetCamera();
+  updateFollowUI();
+});
+document.getElementById("pauseBtn").addEventListener("click", (ev) => {
+  paused = !paused;
+  ev.currentTarget.textContent = paused ? "▶️" : "⏸";
+});
+document.getElementById("autoEraBtn").addEventListener("click", (ev) => {
+  autoEra = !autoEra;
+  autoEraTimer = 0;
+  ev.currentTarget.classList.toggle("active", autoEra);
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "c" || e.key === "C") {
+    const st = camCtrl.getState();
+    if (st.mode === "follow") camCtrl.resetCamera();
+    else camCtrl.followCharacter(0);
+    updateFollowUI();
+  } else if (e.key === "Tab") {
+    e.preventDefault();
+    if (camCtrl.getState().mode === "follow") camCtrl.nextCharacter();
+    else camCtrl.followCharacter(0);
+    updateFollowUI();
+  } else if (e.key === "Escape" || e.key === "r" || e.key === "R") {
+    camCtrl.resetCamera();
+    updateFollowUI();
+  }
+});
+
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+let downPos = { x: 0, y: 0 };
+
+function setNdcFromEvent(ev) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  ndc.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+  ndc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+}
+
+function paintAtPointer(ev) {
+  if (activeBrush === "none") return;
+  setNdcFromEvent(ev);
+  raycaster.setFromCamera(ndc, camera);
+  const targets = [world.opaqueMesh, world.waterMesh].filter(Boolean);
+  const hits = raycaster.intersectObjects(targets, false);
+  if (!hits.length) return;
+  const pt = hits[0].point;
+  const res = world.applyBrush(activeBrush, pt.x, pt.z, 3);
+  let treesPlaced = 0;
+  if (res && res.needTreePlacement && res.needTreePlacement.length) {
+    const variant = currentEra === 5 ? "gaia" : (Math.random() < 0.35 ? "pine" : "oak");
+    for (const c of res.needTreePlacement) {
+      if (placeVoxelTree(world, c.x, c.z, variant, "tree_brush_" + Date.now() + "_" + c.x + "_" + c.z)) treesPlaced++;
+    }
+  }
+  if (res && (res.changed || treesPlaced > 0)) {
+    world.rebuildMeshes();
+    updateStatBadge();
+  }
+}
+
+renderer.domElement.addEventListener("pointerdown", (ev) => {
+  downPos = { x: ev.clientX, y: ev.clientY };
+  if (activeBrush !== "none" && ev.button === 0) {
+    isPainting = true;
+    camCtrl.controls.enabled = false;
+    paintAtPointer(ev);
+  }
+});
+renderer.domElement.addEventListener("pointermove", (ev) => {
+  if (isPainting) paintAtPointer(ev);
+});
+renderer.domElement.addEventListener("pointerup", (ev) => {
+  if (isPainting) {
+    isPainting = false;
+    camCtrl.controls.enabled = true;
+    return;
+  }
+  const dist = Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y);
+  if (dist < 6 && activeBrush === "none") {
+    setNdcFromEvent(ev);
+    raycaster.setFromCamera(ndc, camera);
+    const vIdx = townsfolk.raycastVillager(raycaster);
+    if (vIdx >= 0) {
+      camCtrl.followCharacter(vIdx);
+      updateFollowUI();
+    }
+  }
+});
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  lighting.resize(window.innerWidth, window.innerHeight);
+});
+
+applyEra(3, false);
+updateTimeUI(lastLightInfo);
+positionFollowPill();
+updateStatBadge();
+
+const clock = new THREE.Clock();
+let statTimer = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const rawDt = Math.min(clock.getDelta(), 0.05);
+  const dt = paused ? 0 : rawDt;
+  const elapsed = clock.elapsedTime;
+
+  if (!paused && autoEra) {
+    autoEraTimer += dt;
+    if (autoEraTimer > 9.0) {
+      autoEraTimer = 0;
+      applyEra((currentEra + 1) % ERA_INFO.length, true);
+    }
+  }
+
+  townsfolk.update(dt, elapsed);
+  camCtrl.update(rawDt);
+
+  const camState = camCtrl.getState();
+  const focusTarget = camCtrl.controls.target;
+  lighting.update(dt, elapsed, currentEra, focusTarget, camState.distance);
+  const lInfo = lighting.getLightingInfo();
+  if (lInfo.autoCycle) updateTimeUI({ timeOfDay: lInfo.timeOfDay, phase: lInfo.phase });
+
+  world.setEmissiveBoost(lInfo.emissiveBoost || 1.0);
+  world.updateWater(elapsed, lInfo.sunDir || new THREE.Vector3(0.5, 0.8, 0.3), lInfo.dayFactor != null ? lInfo.dayFactor : 0.8);
+  lighting.render();
+
+  statTimer += rawDt;
+  if (statTimer > 0.5) {
+    statTimer = 0;
+    updateStatBadge();
+  }
+}
+animate();
+
+window.WorldPainterV8 = {
+  setEra(n) { applyEra(n, false); return { era: currentEra, name: ERA_INFO[currentEra].name }; },
+  setTimeOfDay(hours) {
+    lighting.setAutoCycle(false);
+    lastLightInfo = lighting.setTimeOfDay(hours);
+    world.setEmissiveBoost(lastLightInfo.emissiveBoost);
+    updateTimeUI(lastLightInfo);
+    return lastLightInfo;
+  },
+  followCharacter(idx = 0, instant = false) {
+    camCtrl.followCharacter(idx, instant);
+    updateFollowUI();
+    return camCtrl.getState();
+  },
+  resetCamera(instant = false) {
+    camCtrl.resetCamera(instant);
+    updateFollowUI();
+    return camCtrl.getState();
+  },
+  auditVoxelOverlaps() { return world.auditVoxelOverlaps(); },
+  getStats() {
+    return {
+      era: currentEra,
+      eraName: ERA_INFO[currentEra].name,
+      totalVoxels: world.voxels.size,
+      density: world.getDensityStats(),
+      drawCalls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      villagers: townsfolk.getCount(),
+      camera: camCtrl.getState(),
+      lighting: lighting.getLightingInfo(),
+      overlaps: world.auditVoxelOverlaps()
+    };
+  },
+  brushAt(brush, wx, wz, radius = 3) {
+    const res = world.applyBrush(brush, wx, wz, radius);
+    let treesPlaced = 0;
+    if (res && res.needTreePlacement) {
+      for (const c of res.needTreePlacement) {
+        if (placeVoxelTree(world, c.x, c.z, currentEra === 5 ? "gaia" : "oak", "tree_api_" + c.x + "_" + c.z)) treesPlaced++;
+      }
+    }
+    if (res) { res.treesPlaced = treesPlaced; res.changed = Boolean(res.changed || treesPlaced > 0); }
+    world.rebuildMeshes();
+    updateStatBadge();
+    return res;
+  }
+};
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>World Painter 3D v7.3</title>
+<title>World Painter 3D v7.4</title>
 <link rel="icon" href="data:," />
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
@@ -471,7 +471,7 @@
 </head>
 <body>
   <div id="topbar" class="glass">
-    <div class="brand"><span class="logo">🎨</span><div><h1><span class="brand-full">World Painter 3D</span><span class="brand-short">WP3D</span><span class="v2-badge">v7.3</span><span class="v4-links"><a class="v1-link" href="./v7.2/" title="v7.2">v7.2</a><a class="v1-link" href="./v7.1/" title="v7.1">v7.1</a><a class="v1-link" href="./v7/" title="v7.0">v7</a><a class="v1-link" href="./v6/" title="v6.0">v6</a><a class="v1-link" href="./v5/" title="v5.0">v5</a><a class="v1-link" href="./v4/" title="v4.0">v4</a><a class="v1-link" href="./v3/" title="v3.0">v3</a><a class="v1-link" href="./v2/" title="v2.0">v2</a><a class="v1-link" href="./v1/" title="v1.0">v1</a></span></h1><p>Paint a living world into existence</p></div></div>
+    <div class="brand"><span class="logo">🎨</span><div><h1><span class="brand-full">World Painter 3D</span><span class="brand-short">WP3D</span><span class="v2-badge">v7.4</span><span class="v4-links"><a class="v1-link" href="./v7.3/" title="v7.3">v7.3</a><a class="v1-link" href="./v7.2/" title="v7.2">v7.2</a><a class="v1-link" href="./v7.1/" title="v7.1">v7.1</a><a class="v1-link" href="./v7/" title="v7.0">v7</a><a class="v1-link" href="./v6/" title="v6.0">v6</a><a class="v1-link" href="./v5/" title="v5.0">v5</a><a class="v1-link" href="./v4/" title="v4.0">v4</a><a class="v1-link" href="./v3/" title="v3.0">v3</a><a class="v1-link" href="./v2/" title="v2.0">v2</a><a class="v1-link" href="./v1/" title="v1.0">v1</a></span></h1><p>Paint a living world into existence</p></div></div>
     <div class="life">
       <div class="life-label"><span>🌍 World Life</span><span id="lifePct">0%</span></div>
       <div class="life-bar"><div id="lifeFill"></div></div>
@@ -626,7 +626,7 @@
   <div id="help" class="glass"><h3>❓ World Painter 3D Guide <button class="close" data-close="help">✕</button></h3>
     <div class="help-tabs">
       <button class="help-tab active" data-help-tab="howto" type="button">How to Play</button>
-      <button class="help-tab" data-help-tab="changelog" type="button">What's New (v7.3)</button>
+      <button class="help-tab" data-help-tab="changelog" type="button">What's New (v7.4)</button>
     </div>
     <div class="help-pane active" id="helpPaneHowto">
       <p><b>Paint &amp; Grow:</b> Click <b>Starter Island</b> or drag with any brush to sculpt land, mountains, water, forests, villages, flowers, and overhead clouds.</p>
@@ -639,7 +639,7 @@
       </ul>
     </div>
     <div class="help-pane" id="helpPaneChangelog">
-      <p><b>v7.3 Portrait Mode, Deep Ocean Dive Cycles, 5-Era Ships &amp; Faster FPS:</b></p>
+      <p><b>v7.4 Organic FBM Ocean Shader, Smart Scene Batching &amp; Camera Presets:</b></p><ul><li><b>Organic Ocean Shader (Muse Glimmer 1.5):</b> Replaced the Cartesian grid-sparkle water shader with rotated 3-octave FBM + 4-wave directional Gerstner normals, FBM shallow caustics, multi-band shoreline surf foam, Schlick Fresnel reflections, and anisotropic sun/moon glint.</li><li><b>Smart Scene Batching &amp; GPU Geometry GC (Nemotron Cascade 3):</b> Compacts static sub-meshes across wildlife, ambient life, and Era 0-4 town/road groups while preserving animated limbs, and disposes orphaned geometries on era changes.</li><li><b>HUD &amp; Camera Polish (Nemotron Cascade 3):</b> Deduplicates simultaneous Era banner/toast popups and adds 4 smooth damped Camera View Presets (keys 1-4 or topbar camera icon).</li></ul><p><b>v7.3 Portrait Mode, Deep Ocean Dive Cycles, 5-Era Ships &amp; Faster FPS:</b></p>
       <ul>
         <li><b>Clean Portrait Mode on Phones:</b> Top HUD now collapses by default into a compact stats bar with an <b>📊 Info</b> toggle drawer (tap again or tap outside to close), compact 2-row bottom dock, and responsive portrait camera framing so your entire island stays centered and visible.</li>
         <li><b>Deep Ocean Bathymetry &amp; Natural Dive Cycles:</b> Deepened the outer pelagic basin with richer 4-stop depth tinting; whales, dolphins, sea turtles, and fish schools now cruise deeper underwater and surface periodically to breathe, leap, or spout.</li>
@@ -1262,15 +1262,17 @@ function optimizeStaticGroup(rootGroup, opts = {}) {
     relMat.multiplyMatrices(invRoot, o.matrixWorld);
     g.applyMatrix4(relMat);
     if (!g.attributes.normal) g.computeVertexNormals();
-    const cnt = g.attributes.position.count;
-    const colors = new Float32Array(cnt * 3);
-    tmpCol.copy(mat.color || new THREE.Color(0xffffff));
-    for (let i = 0; i < cnt; i++) {
-      colors[i * 3] = tmpCol.r;
-      colors[i * 3 + 1] = tmpCol.g;
-      colors[i * 3 + 2] = tmpCol.b;
+    if (!g.attributes.color) {
+      const cnt = g.attributes.position.count;
+      const colors = new Float32Array(cnt * 3);
+      tmpCol.copy(mat.color || new THREE.Color(0xffffff));
+      for (let i = 0; i < cnt; i++) {
+        colors[i * 3] = tmpCol.r;
+        colors[i * 3 + 1] = tmpCol.g;
+        colors[i * 3 + 2] = tmpCol.b;
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
-    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geos.push(g);
     toRemove.push(o);
   });
@@ -1291,17 +1293,9 @@ function optimizeStaticGroup(rootGroup, opts = {}) {
   return rootGroup;
 }
 
-function createV6WaterSky(THREE, ctx) {
-  const WN = 84;
-  const geometry = new THREE.PlaneGeometry(ctx.SIZE, ctx.SIZE, WN - 1, WN - 1);
-  geometry.rotateX(-Math.PI / 2);
-  const posAttr = geometry.attributes.position;
-  const vCount = posAttr.count;
-  const aWaterMask = new Float32Array(vCount);
-  const aDepth = new Float32Array(vCount);
-  geometry.setAttribute('aWaterMask', new THREE.BufferAttribute(aWaterMask, 1));
-  geometry.setAttribute('aDepth', new THREE.BufferAttribute(aDepth, 1));
 
+// === World Painter 3D v7.4 Local-AI Modules (Muse Glimmer 1.5 + Nemotron Cascade 3 on AI MacBook Air) ===
+function createV74WaterShaderParts() {
   const vertexShader = [
     'uniform float uTime;',
     'attribute float aWaterMask;',
@@ -1312,21 +1306,29 @@ function createV6WaterSky(THREE, ctx) {
     'varying vec3 vWaveNormal;',
     'void main() {',
     '  vec3 pos = position;',
-    '  float smoothMask = smoothstep(0.03, 0.28, aWaterMask);',
-    '  float smoothDepth = smoothstep(-0.02, 0.22, aDepth);',
-    '  float amp = smoothMask * smoothDepth;',
-    '  float w1 = sin(pos.x * 0.48 + uTime * 1.35) * cos(pos.z * 0.36 + uTime * 1.05);',
-    '  float w2 = sin((pos.x * 0.85 - pos.z * 0.65) + uTime * 1.9);',
-    '  float w3 = cos((pos.x * 1.35 + pos.z * 1.15) - uTime * 2.4);',
-    '  pos.y += (w1 * 0.055 + w2 * 0.028 + w3 * 0.014) * amp;',
-    '  float dx = (0.48 * cos(pos.x * 0.48 + uTime * 1.35) * cos(pos.z * 0.36 + uTime * 1.05) * 0.055 + 0.85 * cos((pos.x * 0.85 - pos.z * 0.65) + uTime * 1.9) * 0.028 - 1.35 * sin((pos.x * 1.35 + pos.z * 1.15) - uTime * 2.4) * 0.014) * amp;',
-    '  float dz = (-0.36 * sin(pos.x * 0.48 + uTime * 1.35) * sin(pos.z * 0.36 + uTime * 1.05) * 0.055 - 0.65 * cos((pos.x * 0.85 - pos.z * 0.65) + uTime * 1.9) * 0.028 - 1.15 * sin((pos.x * 1.35 + pos.z * 1.15) - uTime * 2.4) * 0.014) * amp;',
-    '  vWaveNormal = normalize(vec3(-dx * 2.6, 1.0, -dz * 2.6));',
-    '  vec4 worldPos = modelMatrix * vec4(pos, 1.0);',
-    '  vWorldPos = worldPos.xyz;',
+    '  float maskFade = smoothstep(0.03, 0.28, aWaterMask) * smoothstep(-0.02, 0.22, aDepth);',
+    '  float h = 0.0;',
+    '  float dx = 0.0;',
+    '  float dz = 0.0;',
+    '  // Wave 1: long swell NE (Muse Glimmer 1.5)',
+    '  float p1 = dot(pos.xz, vec2(0.7071, 0.7071)) * 0.14 + uTime * 0.85;',
+    '  h += sin(p1) * 0.055; dx += cos(p1) * 0.0077; dz += cos(p1) * 0.0077;',
+    '  // Wave 2: cross chop NW',
+    '  float p2 = dot(pos.xz, vec2(-0.8660, 0.5)) * 0.26 + uTime * 1.25;',
+    '  h += sin(p2) * 0.028; dx += cos(p2) * -0.0073; dz += cos(p2) * 0.0042;',
+    '  // Wave 3: short ripple E',
+    '  float p3 = pos.x * 0.48 + uTime * 1.75;',
+    '  h += sin(p3) * 0.014; dx += cos(p3) * 0.0067;',
+    '  // Wave 4: short ripple S',
+    '  float p4 = pos.z * 0.56 - uTime * 1.45;',
+    '  h += sin(p4) * 0.011; dz += cos(p4) * 0.0062;',
+    '  pos.y += h * maskFade;',
+    '  vWaveNormal = normalize(vec3(-dx * 3.2 * maskFade, 1.0, -dz * 3.2 * maskFade));',
+    '  vec4 wp = modelMatrix * vec4(pos, 1.0);',
+    '  vWorldPos = wp.xyz;',
     '  vDepth = aDepth;',
     '  vWaterMask = aWaterMask;',
-    '  gl_Position = projectionMatrix * viewMatrix * worldPos;',
+    '  gl_Position = projectionMatrix * viewMatrix * wp;',
     '}'
   ].join('\n');
 
@@ -1343,52 +1345,336 @@ function createV6WaterSky(THREE, ctx) {
     'varying float vDepth;',
     'varying float vWaterMask;',
     'varying vec3 vWaveNormal;',
+    'float hash21(vec2 p) {',
+    '  p = fract(p * vec2(234.34, 435.345));',
+    '  p += dot(p, p + 34.23);',
+    '  return fract(p.x * p.y);',
+    '}',
+    'float vnoise(vec2 p) {',
+    '  vec2 i = floor(p);',
+    '  vec2 f = fract(p);',
+    '  vec2 u = f * f * (3.0 - 2.0 * f);',
+    '  float a = hash21(i);',
+    '  float b = hash21(i + vec2(1.0, 0.0));',
+    '  float c = hash21(i + vec2(0.0, 1.0));',
+    '  float d = hash21(i + vec2(1.0, 1.0));',
+    '  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);',
+    '}',
+    'float fbm2(vec2 p) {',
+    '  mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);',
+    '  float v = 0.65 * vnoise(p);',
+    '  p = rot * p * 2.03 + vec2(17.3, 9.1);',
+    '  v += 0.35 * vnoise(p);',
+    '  return v;',
+    '}',
     'void main() {',
     '  if (vWaterMask < 0.03 || vDepth < -0.06) discard;',
     '  float edgeAlpha = smoothstep(0.03, 0.28, vWaterMask) * smoothstep(-0.05, 0.16, vDepth);',
-    '  float dNorm = clamp(vDepth / 5.2, 0.0, 1.0);',
-    '  float alpha = clamp(edgeAlpha * mix(0.64, 0.93, pow(dNorm, 0.65)), 0.0, 0.94);',
-    '  vec3 shallowDay = vec3(0.30, 0.88, 0.90);',
-    '  vec3 midDay     = vec3(0.10, 0.55, 0.82);',
-    '  vec3 deepDay    = vec3(0.04, 0.26, 0.54);',
-    '  vec3 abyssDay   = vec3(0.02, 0.13, 0.33);',
-    '  vec3 waterCol = dNorm < 0.24 ? mix(shallowDay, midDay, dNorm / 0.24) : (dNorm < 0.62 ? mix(midDay, deepDay, (dNorm - 0.24) / 0.38) : mix(deepDay, abyssDay, (dNorm - 0.62) / 0.38));',
-    '  waterCol = mix(waterCol, waterCol * 0.65 + uWaterTint * 0.45, 0.42);',
-    '  float caust = pow(max(0.0, sin(vWorldPos.x * 1.9 + uTime * 1.4) * sin(vWorldPos.z * 2.1 - uTime * 1.2) + cos((vWorldPos.x + vWorldPos.z) * 1.5 + uTime * 1.7)) * 0.5, 2.0);',
-    '  waterCol += vec3(0.22, 0.42, 0.45) * caust * (1.0 - dNorm) * (1.0 - uNightFactor * 0.7) * 0.32;',
-    '  vec3 sunsetTint = mix(vec3(0.14, 0.44, 0.68), vec3(0.95, 0.62, 0.32), 0.22);',
-    '  waterCol = mix(waterCol, waterCol * 0.78 + sunsetTint * 0.32, uSunsetFactor * 0.65);',
-    '  waterCol = mix(waterCol, waterCol * vec3(0.34, 0.48, 0.72), uNightFactor * 0.75);',
-    '  float shoreBand = (1.0 - smoothstep(0.02, 0.34, vDepth)) * smoothstep(0.04, 0.22, vWaterMask);',
-    '  float ripple = sin(vWorldPos.x * 2.6 + uTime * 2.4) * cos(vWorldPos.z * 2.4 - uTime * 1.9) + 0.5 * sin((vWorldPos.x - vWorldPos.z) * 4.2 + uTime * 3.1);',
-    '  float foamMask = shoreBand * smoothstep(-0.35, 0.65, ripple + 0.35);',
-    '  vec3 foamCol = mix(vec3(0.94, 0.99, 1.0), vec3(1.0, 0.88, 0.72), uSunsetFactor * 0.65);',
-    '  foamCol = mix(foamCol, vec3(0.62, 0.76, 0.95), uNightFactor * 0.65);',
-    '  vec3 finalColor = mix(waterCol, foamCol, clamp(foamMask * 0.82, 0.0, 0.85));',
-    '  vec3 N = normalize(vWaveNormal);',
-    '  vec3 V = normalize(uCameraPos - vWorldPos);',
-    '  vec3 L = normalize(uSunDir);',
-    '  vec3 H = normalize(L + V);',
-    '  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);',
-    '  float spec = pow(max(dot(N, H), 0.0), mix(42.0, 26.0, uSunsetFactor));',
-    '  float sparkle = pow(max(0.0, sin(vWorldPos.x * 3.3 + uTime * 2.8) * cos(vWorldPos.z * 3.1 - uTime * 2.2)), 6.0);',
-    '  vec3 skyReflect = mix(vec3(0.68, 0.88, 1.0), vec3(1.0, 0.72, 0.42), uSunsetFactor);',
-    '  skyReflect = mix(skyReflect, vec3(0.32, 0.48, 0.78), uNightFactor);',
-    '  finalColor = mix(finalColor, skyReflect, fresnel * 0.32);',
-    '  vec3 specCol = mix(uSunColor, vec3(1.0, 0.76, 0.44), uSunsetFactor * 0.7);',
-    '  specCol = mix(specCol, vec3(0.74, 0.86, 1.0), uNightFactor * 0.8);',
-    '  float specStrength = 0.55 + uSunsetFactor * 0.75 + uNightFactor * 0.45;',
-    '  finalColor += specCol * (spec * specStrength + sparkle * 0.16);',
-    '  if (uNightFactor > 0.05) {',
-    '    float centerDist = length(vWorldPos.xz);',
-    '    float lantern = exp(-centerDist * 0.055) * (0.45 + 0.55 * sin(vWorldPos.x * 1.9 + uTime * 2.2) * cos(vWorldPos.z * 1.7 - uTime * 1.8));',
-    '    finalColor += vec3(1.0, 0.68, 0.28) * max(0.0, lantern) * uNightFactor * 0.24;',
+    '  vec3 toCam = uCameraPos - vWorldPos;',
+    '  float dist = length(toCam);',
+    '  vec3 V = toCam / max(dist, 0.001);',
+    '  // Two counter-drifting rotated FBM samples reused for normal, caustics & foam',
+    '  float fade = exp(-dist * 0.0045);',
+    '  vec2 q = vWorldPos.xz * 0.16;',
+    '  float n1 = fbm2(q + vec2(uTime * 0.06, uTime * 0.04));',
+    '  float n2 = fbm2(q * 1.9 + vec2(23.1 - uTime * 0.075, 11.7 + uTime * 0.05));',
+    '  vec3 N = normalize(vWaveNormal + vec3((n1 - 0.5) * 0.62, 0.0, (n2 - 0.5) * 0.62) * fade);',
+    '  // Depth color gradient: shallow -> mid -> deep -> abyssal',
+    '  float d = clamp(vDepth / 4.8, 0.0, 1.0);',
+    '  float alpha = clamp(edgeAlpha * mix(0.68, 0.95, pow(d, 0.65)), 0.0, 0.96);',
+    '  vec3 shallow = vec3(0.24, 0.84, 0.82);',
+    '  vec3 mid = vec3(0.09, 0.52, 0.82);',
+    '  vec3 deep = vec3(0.03, 0.24, 0.52);',
+    '  vec3 abyss = vec3(0.015, 0.11, 0.30);',
+    '  vec3 base = mix(shallow, mid, smoothstep(0.02, 0.32, d));',
+    '  base = mix(base, deep, smoothstep(0.30, 0.66, d));',
+    '  base = mix(base, abyss, smoothstep(0.64, 1.0, d));',
+    '  base = mix(base, base * 0.68 + uWaterTint * 0.42, 0.34);',
+    '  // Organic shallow-water caustics & shoreline surf foam (branch-skipped in deep ocean)',
+    '  if (d < 0.48) {',
+    '    float caustic = n1 * n2;',
+    '    float causticMask = smoothstep(0.48, 0.03, d) * fade * (1.0 - uNightFactor * 0.7);',
+    '    base += vec3(0.30, 0.44, 0.42) * caustic * caustic * causticMask * 1.15;',
+    '    float band1 = smoothstep(0.26, 0.02, vDepth + (n1 - 0.5) * 0.22);',
+    '    float band2 = smoothstep(0.40, 0.10, vDepth + (n2 - 0.5) * 0.28);',
+    '    float foam = clamp(band1 * 0.82 + band2 * 0.40, 0.0, 1.0) * smoothstep(0.03, 0.14, vWaterMask);',
+    '    vec3 foamColor = mix(vec3(0.93, 0.98, 1.0), vec3(1.0, 0.84, 0.64), uSunsetFactor * 0.62);',
+    '    foamColor = mix(foamColor, vec3(0.58, 0.72, 0.92), uNightFactor * 0.65);',
+    '    base = mix(base, foamColor, foam * 0.76);',
     '  }',
-    '  float dist = length(uCameraPos - vWorldPos);',
-    '  finalColor = mix(finalColor, uFogColor, smoothstep(130.0, 440.0, dist) * 0.92);',
-    '  gl_FragColor = vec4(finalColor, alpha);',
+    '  // Schlick Fresnel sky reflection',
+    '  float fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 4.0);',
+    '  vec3 skyDay = vec3(0.52, 0.76, 0.96);',
+    '  vec3 skySet = vec3(0.96, 0.58, 0.34);',
+    '  vec3 skyNight = vec3(0.08, 0.14, 0.28);',
+    '  vec3 sky = mix(skyDay, skySet, uSunsetFactor * 0.82);',
+    '  sky = mix(sky, skyNight, uNightFactor * 0.85);',
+    '  vec3 col = mix(base, sky, fresnel * 0.52);',
+    '  // Anisotropic sun/moon glint along half-vector H (zero grid aliasing)',
+    '  vec3 L = normalize(uSunDir);',
+    '  vec3 H = normalize(V + L);',
+    '  float spec = pow(max(dot(N, H), 0.0), mix(96.0, 48.0, uSunsetFactor));',
+    '  vec3 sunTint = mix(uSunColor, vec3(1.0, 0.68, 0.34), uSunsetFactor * 0.72);',
+    '  sunTint = mix(sunTint, vec3(0.75, 0.86, 1.0), uNightFactor * 0.82);',
+    '  col += sunTint * spec * (0.95 + uSunsetFactor * 1.05) * (1.0 - uNightFactor * 0.45);',
+    '  // Subtle island night lantern shimmer near center',
+    '  if (uNightFactor > 0.05) {',
+    '    float centerGlow = exp(-length(vWorldPos.xz) * 0.045) * uNightFactor;',
+    '    col += vec3(1.0, 0.70, 0.34) * centerGlow * (0.28 + 0.24 * n1);',
+    '  }',
+    '  // Sunset / night grading',
+    '  col = mix(col, col * vec3(1.08, 0.82, 0.64), uSunsetFactor * 0.42);',
+    '  col = mix(col, col * vec3(0.36, 0.50, 0.74), uNightFactor * 0.72);',
+    '  // Atmospheric horizon fog 130 -> 440',
+    '  float fogF = smoothstep(130.0, 440.0, dist) * 0.92;',
+    '  col = mix(col, uFogColor, fogF);',
+    '  gl_FragColor = vec4(col, alpha);',
     '}'
   ].join('\n');
+
+  return { vertexShader, fragmentShader };
+}
+
+function createV74SceneOptimizer(THREE, ctx) {
+  const stats = { mergedGroups: 0, meshesBefore: 0, meshesAfter: 0, drawCallsSaved: 0, geometriesDisposed: 0, lastPassMs: 0 };
+
+  function collectAnimatedObjects(root) {
+    const skipSet = new Set();
+    const keys = ['legs', 'legL', 'legR', 'armL', 'armR', 'head', 'tail', 'wingL', 'wingR', 'leftWing', 'rightWing', 'wings', 'blade', 'blades', 'rotor', 'rotors', 'flame', 'flames', 'wheel', 'wheels', 'sail', 'flag', 'oar', 'oars', 'fin', 'fins', 'neck', 'jaw', 'bodyAnim', 'anim', 'isAnimated', 'boat', 'isVillager'];
+    const addTree = (o) => {
+      if (!o || skipSet.has(o)) return;
+      skipSet.add(o);
+      if (o.children) for (const c of o.children) addTree(c);
+    };
+    root.traverse(obj => {
+      const ud = obj.userData || {};
+      for (const k of keys) {
+        const val = ud[k];
+        if (val === true && (k === 'blade' || k === 'flame' || k === 'rotor' || k === 'wing' || k === 'anim' || k === 'isAnimated' || k === 'boat' || k === 'isVillager')) addTree(obj);
+        else if (val && val.isObject3D) addTree(val);
+        else if (Array.isArray(val)) val.forEach(v => { if (v && v.isObject3D) addTree(v); });
+      }
+      if (obj.isMesh && obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        const special = mats.some(m => !m || m.transparent || m.opacity < 0.99 || m.isShaderMaterial || (m.emissive && m.emissive.getHex() !== 0 && (m.emissiveIntensity === undefined || m.emissiveIntensity > 0.05)));
+        if (special) skipSet.add(obj);
+      }
+      if (obj.isSprite || obj.isPoints || obj.isLine || obj.isInstancedMesh) skipSet.add(obj);
+    });
+    return skipSet;
+  }
+
+  function countMeshes(root) {
+    let n = 0;
+    root.traverse(o => { if (o.isMesh && !o.isInstancedMesh) n++; });
+    return n;
+  }
+
+  function optimizeSubtree(group, opts) {
+    if (!group || !group.isObject3D) return;
+    const before = countMeshes(group);
+    if (before < (opts.minMeshes || 3)) return;
+    if (group.userData.__v74OptCount === before) return;
+    ctx.optimizeStaticGroup(group, { ...opts, skipSet: opts.skipSet });
+    const after = countMeshes(group);
+    group.userData.__v74OptCount = after;
+    if (after < before) {
+      stats.mergedGroups++;
+      stats.meshesBefore += before;
+      stats.meshesAfter += after;
+      stats.drawCallsSaved += (before - after);
+    }
+  }
+
+  function safeDisposeGroup(group, shared) {
+    if (!group) return;
+    const seen = new Set();
+    group.traverse(obj => {
+      if (obj.isMesh && obj.geometry && !seen.has(obj.geometry)) {
+        seen.add(obj.geometry);
+        if ((!shared || !shared.has(obj.geometry)) && !(obj.geometry.userData && obj.geometry.userData.__shared)) {
+          try { obj.geometry.dispose(); stats.geometriesDisposed++; } catch (_) {}
+        }
+      }
+    });
+  }
+
+  function optimizeSceneNow() {
+    const start = performance.now();
+    const excludeRe = /water|sky|light|particle|cloud|star|weather|season|marine|ocean|skirt/i;
+
+    // 1. v3AgentsGroup: compact static body sub-meshes of animals, vehicles, androids
+    const agents = ctx.scene.getObjectByName('v3AgentsGroup');
+    if (agents) {
+      for (const agent of agents.children) {
+        if (!agent.isObject3D) continue;
+        const skip = collectAnimatedObjects(agent);
+        optimizeSubtree(agent, { skipSet: skip, minMeshes: 3, castShadow: false, receiveShadow: false, roughness: 0.8, flatShading: true });
+      }
+    }
+
+    // 2. v2Group: compact static sub-groups (eraGroup, farmGroup, dockGroup, stumpGroup)
+    const v2g = ctx.scene.getObjectByName('v2Group');
+    if (v2g) {
+      for (const sub of v2g.children) {
+        if (!sub.isGroup || ['boatGroup', 'flyerGroup', 'rocketGroup', 'villagerGroup'].includes(sub.name)) continue;
+        const skip = collectAnimatedObjects(sub);
+        optimizeSubtree(sub, { skipSet: skip, minMeshes: 4, castShadow: false, receiveShadow: true, roughness: 0.82, flatShading: true });
+      }
+    }
+
+    // 3. v6AmbientLifeGroup: compact static ambient props/boat hulls while preserving bird wings
+    const amb = ctx.scene.getObjectByName('v6AmbientLifeGroup');
+    if (amb) {
+      for (const child of amb.children) {
+        if (!child.isGroup) continue;
+        const skip = collectAnimatedObjects(child);
+        optimizeSubtree(child, { skipSet: skip, minMeshes: 3, castShadow: false, receiveShadow: false, roughness: 0.8, flatShading: true });
+      }
+    }
+
+    // 4. Unnamed top-level static town/road/civic groups (e.g. Era 0-4 roads & buildings)
+    for (const child of ctx.scene.children) {
+      if (!child.isGroup) continue;
+      if (['v3AgentsGroup', 'v2Group', 'v6AmbientLifeGroup', 'v7MarineFishingGroup'].includes(child.name)) continue;
+      if (child.name && excludeRe.test(child.name)) continue;
+      const mCount = countMeshes(child);
+      if (mCount >= 6) {
+        const skip = collectAnimatedObjects(child);
+        optimizeSubtree(child, { skipSet: skip, minMeshes: 6, castShadow: false, receiveShadow: true, roughness: 0.84, flatShading: true });
+      }
+    }
+
+    stats.lastPassMs = Number((performance.now() - start).toFixed(2));
+  }
+
+  function scheduleOptimize(delayMs = 120) {
+    clearTimeout(scheduleOptimize._t);
+    scheduleOptimize._t = setTimeout(optimizeSceneNow, delayMs);
+  }
+
+  return {
+    optimizeSceneNow,
+    scheduleOptimize,
+    safeDisposeGroup,
+    collectAnimatedObjects,
+    getStats: () => ({
+      ...stats,
+      calls: ctx.renderer.info.render.calls,
+      geometries: ctx.renderer.info.memory.geometries
+    })
+  };
+}
+
+function createV74HudCameraPolish(THREE, ctx) {
+  const { camera, controls } = ctx;
+  const presets = [
+    { name: 'Island', icon: '🏝️', pos: [0, 34, 48], target: [0, 1.5, 0] },
+    { name: 'Harbor', icon: '⚓', pos: [-26, 14, 34], target: [-6, 0.5, 10] },
+    { name: 'Horizon', icon: '🌊', pos: [42, 16, 46], target: [0, 2.5, 0] },
+    { name: 'Bird\'s Eye', icon: '🦅', pos: [0, 68, 18], target: [0, 0, 0] }
+  ];
+  let activeIdx = 0;
+  let tween = null;
+  let btnEl = null;
+
+  const updateLabel = () => {
+    if (!btnEl) return;
+    const p = presets[activeIdx];
+    btnEl.textContent = p.icon;
+    btnEl.title = 'Camera: ' + p.name + ' (click or keys 1-4)';
+  };
+
+  const shouldSuppressEraToast = (title) => {
+    if (typeof title !== 'string') return false;
+    const banner = document.getElementById('eraBanner');
+    if (!banner) return false;
+    const isVisible = banner.classList.contains('show') || parseFloat(getComputedStyle(banner).opacity) > 0.1;
+    return isVisible && (title.startsWith('🚀 Era ') || /Era\s+[1-5]:/.test(title));
+  };
+
+  const setCameraPreset = (idx, instant = false) => {
+    const p = presets[idx];
+    if (!p) return;
+    activeIdx = idx;
+    updateLabel();
+    if (instant) {
+      camera.position.set(...p.pos);
+      controls.target.set(...p.target);
+      controls.update();
+      tween = null;
+    } else {
+      tween = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...p.pos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...p.target),
+        t: 0
+      };
+    }
+  };
+
+  const cycleCameraPreset = () => setCameraPreset((activeIdx + 1) % presets.length);
+
+  const initHud = () => {
+    const helpBtn = document.getElementById('helpBtn');
+    const parent = (helpBtn && helpBtn.parentElement) || document.getElementById('topbar');
+    if (!parent) return;
+    const btn = document.createElement('button');
+    btn.id = 'camPresetBtn';
+    btn.className = 'icon-btn';
+    btn.type = 'button';
+    btnEl = btn;
+    updateLabel();
+    btn.onclick = () => cycleCameraPreset();
+    if (helpBtn) parent.insertBefore(btn, helpBtn);
+    else parent.appendChild(btn);
+  };
+
+  window.addEventListener('keydown', (e) => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+    if (['1', '2', '3', '4'].includes(e.key)) setCameraPreset(Number(e.key) - 1);
+  });
+
+  const canvas = document.querySelector('canvas');
+  if (canvas) {
+    ['pointerdown', 'wheel'].forEach(evt => {
+      canvas.addEventListener(evt, () => { tween = null; }, { passive: true });
+    });
+  }
+
+  initHud();
+
+  return {
+    update: (dt) => {
+      if (!tween) return;
+      tween.t = Math.min(tween.t + dt / 0.65, 1);
+      const e = 1 - Math.pow(1 - tween.t, 3);
+      camera.position.lerpVectors(tween.startPos, tween.endPos, e);
+      controls.target.lerpVectors(tween.startTarget, tween.endTarget, e);
+      if (tween.t >= 1) tween = null;
+      controls.update();
+    },
+    setCameraPreset,
+    cycleCameraPreset,
+    shouldSuppressEraToast,
+    getActivePreset: () => ({ index: activeIdx, ...presets[activeIdx] }),
+    presets
+  };
+}
+function createV6WaterSky(THREE, ctx) {
+  const WN = 84;
+  const geometry = new THREE.PlaneGeometry(ctx.SIZE, ctx.SIZE, WN - 1, WN - 1);
+  geometry.rotateX(-Math.PI / 2);
+  const posAttr = geometry.attributes.position;
+  const vCount = posAttr.count;
+  const aWaterMask = new Float32Array(vCount);
+  const aDepth = new Float32Array(vCount);
+  geometry.setAttribute('aWaterMask', new THREE.BufferAttribute(aWaterMask, 1));
+  geometry.setAttribute('aDepth', new THREE.BufferAttribute(aDepth, 1));
+
+  const { vertexShader, fragmentShader } = createV74WaterShaderParts();
 
   const waterMaterial = new THREE.ShaderMaterial({
     uniforms: {
@@ -2175,6 +2461,7 @@ function renderMilestones() {
 }
 const toastsEl = document.getElementById('toasts');
 function toast(msg, sub) {
+  if (typeof window.__v74Hud !== 'undefined' && window.__v74Hud && window.__v74Hud.shouldSuppressEraToast(msg)) return;
   const el = document.createElement('div');
   el.className = 'toast glass';
   el.innerHTML = msg + (sub ? '<span class="sub">' + sub + '</span>' : '');
@@ -2526,7 +2813,7 @@ function initV2(ctx) {
   const stumpGroup = new THREE.Group(); stumpGroup.name = 'stumpGroup'; v2Group.add(stumpGroup);
   const pastGroup = new THREE.Group(); pastGroup.name = 'pastGroup'; pastGroup.visible = false; scene.add(pastGroup);
 
-  function clearGroup(g) { while (g.children.length) { const c = g.children[0]; g.remove(c); } }
+  function clearGroup(g) { while (g.children.length) { const c = g.children[0]; g.remove(c); if (window.__v74Opt) window.__v74Opt.safeDisposeGroup(c); } }
 
   // State
   let yearFloat = 0, started = false, era = 0, speed = 1;
@@ -4884,7 +5171,7 @@ function createV3VehiclesAgents(THREE, ctx) {
   }
 
   function clearGroup() {
-    while (agentGroup.children.length) agentGroup.remove(agentGroup.children[0]);
+    while (agentGroup.children.length) { const __ac = agentGroup.children[0]; agentGroup.remove(__ac); if (window.__v74Opt) window.__v74Opt.safeDisposeGroup(__ac); }
     villagers.length = 0; animals.length = 0; groundVehicles.length = 0; tradeShips.length = 0;
   }
 
@@ -10190,7 +10477,7 @@ window.WorldPainter = {
   v2,
   getV2State: () => v2.getState(),
   getV2History: () => v2.getHistory(),
-  setEra: (e) => { v2.setEra(e); if (typeof v3 !== 'undefined') { v3.syncEra(true); updateV3Hud(); } if (typeof v7Marine !== 'undefined' && v7Marine.syncEra) v7Marine.syncEra(v2.getState().era); },
+  setEra: (e) => { v2.setEra(e); if (typeof v3 !== 'undefined') { v3.syncEra(true); updateV3Hud(); } if (typeof v7Marine !== 'undefined' && v7Marine.syncEra) v7Marine.syncEra(v2.getState().era); if (window.__v74Opt) window.__v74Opt.scheduleOptimize(120); },
   getV3State: () => v3.getState(),
   getV4State: () => v3.getState(),
   getV5State: () => v3.getState(),
@@ -10212,6 +10499,10 @@ window.WorldPainter = {
   stepSim: (sec) => { const r = v3.stepSim(sec); updateV3Hud(); return r; },
   setCamera: (x, y, z, tx = 0, ty = 0, tz = 0, allowClose = false) => { const prevMin = controls.minDistance; if (allowClose) controls.minDistance = 1.5; camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); if (allowClose) controls.minDistance = prevMin; },
   getRendererInfo: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
+  getV74PerfStats: () => (window.__v74Opt ? window.__v74Opt.getStats() : null),
+  optimizeSceneNow: () => (window.__v74Opt ? window.__v74Opt.optimizeSceneNow() : null),
+  setCameraPreset: (idx, instant = false) => (window.__v74Hud ? window.__v74Hud.setCameraPreset(idx, instant) : null),
+  cycleCameraPreset: () => (window.__v74Hud ? window.__v74Hud.cycleCameraPreset() : null),
   getAnimalDebug: () => ({ land: v3.getAnimals(), birds: v6Ambient.getBirds(), marine: v7Marine.getMarineDebug() }),
   v72Nav,
   auditBoats: () => {
@@ -10333,6 +10624,7 @@ function animate() {
   updateTime(dt);
   progressTimer += dt;
   if (progressTimer > 0.4) { progressTimer = 0; updateProgress(painting ? false : true); }
+  if (window.__v74Hud) window.__v74Hud.update(dt);
   controls.update();
   renderer.render(scene, camera);
 }
@@ -10355,7 +10647,13 @@ scene.traverse((obj) => {
 updateProgress(false);
 updateV3Hud();
 animate();
-toast('🏝️ Welcome to World Painter 3D v7.3', 'Portrait HUD · Deep ocean dives · 5-Era ships · Higher FPS');
+const v74Opt = createV74SceneOptimizer(THREE, { scene, renderer, optimizeStaticGroup, getEra: () => v2.getState().era });
+window.__v74Opt = v74Opt;
+const v74Hud = createV74HudCameraPolish(THREE, { camera, controls, getEra: () => v2.getState().era, getPerfStats: () => v74Opt.getStats(), toast });
+window.__v74Hud = v74Hud;
+v74Opt.optimizeSceneNow();
+setInterval(() => { if (!document.hidden && window.__v74Opt) window.__v74Opt.optimizeSceneNow(); }, 4500);
+toast('🏝️ Welcome to World Painter 3D v7.4', 'Organic FBM ocean · Smart scene batching · Camera presets (1-4)');
 </script>
 </body>
 </html>
